@@ -1,11 +1,15 @@
 #!/system/bin/sh
 # nulladb <command> — Null-ADB CLI (lives in <module>/system/bin)
 # Author & Developer: Gab
+#
+# Delegates to core/bridge.sh, which is the one place that knows how to find
+# the module under every manager (Magisk, KernelSU, APatch, AxManager).
 D=$(cd "${0%/*}/../.." 2>/dev/null && pwd)
-[ -f "$D/core/lib.sh" ] || for d in "$AXERONDIR/plugins/nulladb" \
-    /data/user_de/0/com.android.shell/axeron/plugins/nulladb \
-    /data/local/tmp/AxManager/plugins/nulladb /data/adb/modules/nulladb; do
-  [ -f "$d/core/lib.sh" ] && D=$d && break
+command -v busybox >/dev/null 2>&1 && :
+for d in "$D" "$AXERONDIR/plugins/nulladb" \
+         /data/user_de/0/com.android.shell/axeron/plugins/nulladb \
+         /data/local/tmp/AxManager/plugins/nulladb /data/adb/modules/nulladb; do
+  [ -n "$d" ] && [ -f "$d/core/bridge.sh" ] && { D=$d; break; }
 done
-[ -f "$D/core/lib.sh" ] || { echo "Null-ADB not found"; exit 1; }
-MODDIR=$D NA_DATA_DIR=${NA_DATA_DIR:-/data/local/tmp/nulladb} exec sh "$D/core/lib.sh" "$@"
+[ -f "$D/core/bridge.sh" ] || { echo "Null-ADB not found — is the module installed?"; exit 1; }
+NA_DATA_DIR=${NA_DATA_DIR:-/data/local/tmp/nulladb} exec sh "$D/core/bridge.sh" "$@"

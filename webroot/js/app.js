@@ -15,7 +15,7 @@
   var HAS_KSU = !!KSU && typeof KSU.exec === "function";
   var MODDIR = "";
   var DATA = "/data/local/tmp/nulladb";
-  var VER = "v1.0.0";
+  var VER = "v1.0.1";
 
   /* ---------------------------------------------------------------- helpers */
   function $(s, r) { return (r || document).querySelector(s); }
@@ -66,19 +66,39 @@
     });
   }
 
-  var CORE = 'D="' + "${MODDIR_PLACEHOLDER}" + '"; ' +
+  /* Two ways to reach the module, tried in order:
+     1. core/bridge.sh — one stable, dash/mksh-safe entry point (v1.0.1+)
+     2. the inline bootstrap — keeps v1.0.0 installs working during an update */
+  var DATA_DIR = "/data/local/tmp/nulladb";
+  var DATA = DATA_DIR;                       // kept as an alias for older paths
+  // Build the bridge invocation. The shell snippet is assembled from arrays so
+  // quoting can never drift: every JS escape here is deliberate and flat.
+  var BRIDGE_TAIL = 'exec sh \"$c\" \"$@\"; }; done; ' +
+                    'echo \"Null-ADB: bridge not found\" >&2; exit 2';
+  var BRIDGE_SEARCH = '/data/adb/modules/nulladb/core/bridge.sh \"$AXERONDIR/plugins/nulladb/core/bridge.sh\" ' +
+                      '/data/local/tmp/AxManager/plugins/nulladb/core/bridge.sh';
+  var BRIDGE = 'D=\"${MODDIR_PLACEHOLDER}\"; ' +
+    'for c in \"$D/core/bridge.sh\" \"$D/../core/bridge.sh\" \"$(pwd)/core/bridge.sh\" ' +
+    BRIDGE_SEARCH + '; do ' +
+    '[ -f \"$c\" ] && { NA_DATA_DIR=\"' + DATA_DIR + '\" ' + BRIDGE_TAIL + '; ';
+
+  var CORE = 'D="${MODDIR_PLACEHOLDER}"; ' +
     '[ -f "$D/core/lib.sh" ] || D=$(pwd); ' +
     'if [ ! -f "$D/core/lib.sh" ]; then OIFS=$IFS; IFS=:; for p in $PATH; do q=${p%/system/bin}; ' +
     '[ "$q" != "$p" ] && [ -f "$q/core/lib.sh" ] && { D=$q; break; }; done; IFS=$OIFS; fi; ' +
     '[ -f "$D/core/lib.sh" ] || for d in "$AXERONDIR/plugins/nulladb" /data/user_de/0/com.android.shell/axeron/plugins/nulladb ' +
     '/data/local/tmp/AxManager/plugins/nulladb /data/adb/modules/nulladb; do [ -f "$d/core/lib.sh" ] && D=$d && break; done; ' +
     '[ -f "$D/core/lib.sh" ] || { echo "Null-ADB: module not found" >&2; exit 2; }; ' +
-    'NA_LIB_SOURCED=1 NA_DATA_DIR="' + DATA + '" . "$D/core/lib.sh"; ';
+    'NA_LIB_SOURCED=1 NA_DATA_DIR="' + DATA_DIR + '" . "$D/core/lib.sh"; ';
 
   function core(args) {
-    return exec(CORE + args).then(function (r) {
-      if (r.errno) throw new Error(r.stderr || "exit " + r.errno);
-      return r.stdout;
+    return exec(BRIDGE + " " + args).then(function (r) {
+      if (!r.errno) return r.stdout;
+      // fallback: older layout without core/bridge.sh
+      return exec(CORE + args).then(function (r2) {
+        if (r2.errno) throw new Error(String(r2.stderr || r.stderr || "exit " + r2.errno).trim());
+        return r2.stdout;
+      });
     });
   }
   function readJson(text) {
@@ -108,7 +128,9 @@
       var d = mi.moduleDir || mi.dir || "";
       return typeof d === "object" ? String(d.path || d.absolutePath || "") : String(d || "");
     })();
-    CORE = CORE.replace('D="${MODDIR_PLACEHOLDER}"', 'D=' + JSON.stringify(MODDIR || ""));
+    var dirJs = JSON.stringify(MODDIR || "");
+    CORE = CORE.replace('D="${MODDIR_PLACEHOLDER}"', "D=" + dirJs);
+    BRIDGE = BRIDGE.replace('D="${MODDIR_PLACEHOLDER}"', "D=" + dirJs);
   } catch (e) {}
 
   /* ------------------------------------------------------------ persistence */
@@ -130,7 +152,7 @@
     if (st.features && typeof st.features === "object") S.features = st.features;
     if (st.games instanceof Array) S.games = st.games;
     if (st.version) { VER = "v" + st.version; }
-    if (st.data) DATA = st.data;
+    if (st.data) { DATA = st.data; DATA_DIR = st.data; }
     S.lastSync = Date.now();
     saveLocal();
     return true;
@@ -152,7 +174,7 @@
     jobs.push(core("na_status_json").then(function (o) { applyStatus(readJson(o)); }).catch(function () {}));
     jobs.push(core("na_device_json").then(function (o) {
       var d = readJson(o);
-      if (d) { S.device = d; if (d.ver) VER = "v" + d.ver; if (d.data) DATA = d.data; }
+      if (d) { S.device = d; if (d.ver) VER = "v" + d.ver; if (d.data) { DATA = d.data; DATA_DIR = d.data; } }
     }).catch(function () {}));
     jobs.push(core("na_games_list").then(function (o) {
       var g = String(o || "").split("\n").filter(Boolean);
@@ -226,8 +248,11 @@
         S.features[id] = !on;    // roll back
         paintRow(id, !on);
         renderAll();
-        var msg = String(e && e.message || e);
-        toast(/exit 2|needs root/.test(msg) ? "This switch needs root" : "Failed: " + msg, true);
+        var msg = String(e && e.message || e).replace(/\s+/g, " ").trim();
+        if (/needs root|exit 2|permission/i.test(msg)) toast("This switch needs root", true);
+        else if (/not found|No such file/i.test(msg)) toast("Module files missing — reinstall Null-ADB", true);
+        else toast("Failed: " + (msg.slice(0, 80) || "unknown error"), true);
+        if (window.console && console.warn) console.warn("[Null-ADB]", msg);
       });
   }
 
@@ -441,7 +466,7 @@
     return { model: "Pixel 8 Pro", brand: "Google", android: "14", sdk: 34, abi: "arm64-v8a",
       cores: 9, ram: 12288, avail: 4812, battery: 76, battemp: 305, hz: 120, load: 23, temp: 38,
       gpu: "Immortalis-G715", build: "UQ1A.240205.002", uptime: 83821, root: false,
-      cap: { settings: true, cmd: true, devcfg: true }, data: DATA, ver: "1.0.0" };
+      cap: { settings: true, cmd: true, devcfg: true }, data: DATA, ver: "1.0.1" };
   }
   function renderOverview() {
     var ids = Object.keys(C.features);

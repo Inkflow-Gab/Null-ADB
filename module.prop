@@ -1,8 +1,10 @@
 id=nulladb
 name=Null-ADB
-version=v1.0.0
-versionCode=10000
+version=v1.0.1
+versionCode=10001
 author=Gab
 description=Null-ADB is the unified ADB-level Android tuner by Gab: 56 reversible performance, gaming, graphics, network and battery switches with an animated WebUI, one-tap presets, a game frame-rate holder and exact restore.
 updateJson=https://raw.githubusercontent.com/Inkflow-Gab/Null-ADB/main/update.json
 banner=banner.png
+axeronPlugin=10400
+minAxManagerVersion=3.0.0

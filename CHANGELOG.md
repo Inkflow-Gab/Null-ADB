@@ -2,6 +2,24 @@
 
 All notable changes to Null-ADB. Author & developer: **Gab**.
 
+## v1.0.1 — AxManager plugin support & shell hardening
+
+### Fixed
+- **AxManager rejected the plugin.** `module.prop` now carries the two gating keys
+  AxManager looks for — `axeronPlugin=10400` and `minAxManagerVersion=3.0.0` — so the
+  module loads as an AxManager plugin instead of failing at install.
+- **Action button could fail with a shell error.** Every button now goes through
+  `core/bridge.sh`, a POSIX-only entry point that finds the module from any working
+  directory, under any manager shell (dash, mksh, busybox ash, toybox sh), and never
+  needs to write inside a read-only plugin directory.
+- **Preset buttons reported failure when they had actually worked.** A preset now
+  reports how many switches it applied and succeeds if at least one took effect.
+
+### Added
+- `core/bridge.sh` with both plain commands (`status`, `on 05`, `preset gaming`, …)
+  and a guarded pass-through for the library functions the WebUI calls directly.
+- Friendly, actionable error messages in the WebUI when a command cannot run.
+
 ## v1.0.0 — first unified release
 
 ### Added

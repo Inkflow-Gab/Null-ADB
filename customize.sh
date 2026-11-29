@@ -10,7 +10,7 @@ ui_print "  ██╔██╗ ██║██║   ██║██║     █�
 ui_print "  ██║╚██╗██║██║   ██║██║     ██║         ██╔══██║██║  ██║██╔══██╗"
 ui_print "  ██║ ╚████║╚██████╔╝███████╗███████╗    ██║  ██║██████╔╝██████╔╝"
 ui_print "  ╚═╝  ╚═══╝ ╚═════╝ ╚══════╝╚══════╝    ╚═╝  ╚═╝╚═════╝ ╚═════╝ "
-ui_print "              v1.0.0  ·  by Gab"
+ui_print "              v1.0.1  ·  by Gab"
 ui_print " "
 
 api=$(getprop ro.build.version.sdk)
@@ -23,7 +23,7 @@ unzip -o "$ZIPFILE" -x 'META-INF/*' -d "$MODPATH" >&2
 # needs the network: icons are inline SVG, fonts fall back to the system stack.
 ui_print "  ► Setting permissions"
 set_perm_recursive "$MODPATH" 0 0 0755 0644
-for f in customize.sh service.sh action.sh uninstall.sh core/lib.sh; do
+for f in customize.sh service.sh action.sh uninstall.sh core/lib.sh core/bridge.sh; do
   [ -f "$MODPATH/$f" ] && set_perm "$MODPATH/$f" 0 0 0755
 done
 for f in "$MODPATH"/system/bin/*; do [ -f "$f" ] && set_perm "$f" 0 0 0755; done
@@ -31,7 +31,7 @@ for f in "$MODPATH"/system/bin/*; do [ -f "$f" ] && set_perm "$f" 0 0 0755; done
 # Syntax-check the scripts we are about to run at boot. A broken service.sh
 # means a phone that never finishes booting, so fail here instead.
 ui_print "  ► Verifying scripts"
-for f in "$MODPATH/core/lib.sh" "$MODPATH/service.sh" "$MODPATH/action.sh" "$MODPATH/uninstall.sh"; do
+for f in "$MODPATH/core/lib.sh" "$MODPATH/core/bridge.sh" "$MODPATH/service.sh" "$MODPATH/action.sh" "$MODPATH/uninstall.sh"; do
   [ -f "$f" ] || continue
   sh -n "$f" 2>/dev/null || abort "  ✘ $f has a syntax error"
 done
@@ -65,6 +65,6 @@ ui_print "  ╠═════════════════════�
 ui_print "  ║  ◈ Reboot once to mount everything       ║"
 ui_print "  ║  ◈ Then open the WebUI and tap ACTIVATE  ║"
 ui_print "  ║  ◈ Or use the Action button to toggle    ║"
-ui_print "  ║  ◈ Null-ADB by Gab · v1.0.0             ║"
+ui_print "  ║  ◈ Null-ADB by Gab · v1.0.1             ║"
 ui_print "  ╚══════════════════════════════════════════╝"
 ui_print " "

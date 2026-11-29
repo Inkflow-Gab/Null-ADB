@@ -5,7 +5,7 @@
 # POSIX sh: runs on busybox ash, dash, mksh (Android), toybox and bash.
 # Every operation is backed up before it is written and restored exactly.
 # ============================================================================
-NA_VERSION="1.0.0"
+NA_VERSION="1.0.1"
 # optional environment used below — default them so `set -u` callers are safe
 : "${MODDIR:=}"
 : "${AXERONDIR:=}"
@@ -434,9 +434,11 @@ na_preset_ids() {
   esac
 }
 na_preset_apply() {
-  local id ram
+  local id ram n=0
   [ -n "$(na_preset_ids "$1")" ] || { echo '{"ok":false}'; return 1; }
-  for id in $(na_preset_ids "$1"); do na_feature_on "$id" >/dev/null 2>&1; done
+  for id in $(na_preset_ids "$1"); do
+    na_feature_on "$id" >/dev/null 2>&1 && n=$((n + 1))
+  done
   # low-RAM phones get a tighter cache ceiling than the generic 64 (NexaCore thresholds)
   ram=$(na_ram_mb)
   if [ "$1" = performance ] && na_is_on perf.cached; then
@@ -444,7 +446,8 @@ na_preset_apply() {
     elif [ "${ram:-0}" -lt 3500 ] 2>/dev/null; then na_set_devcfg activity_manager max_cached_processes 16
     fi
   fi
-  printf '{"ok":true,"preset":"%s","ram":%s}\n' "$1" "${ram:-0}"
+  printf '{"ok":true,"preset":"%s","applied":%s,"ram":%s}\n' "$1" "$n" "${ram:-0}"
+  [ "$n" -gt 0 ]
 }
 
 # ---------------------------------------------------------------- status json
