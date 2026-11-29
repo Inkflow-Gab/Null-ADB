@@ -1,0 +1,8 @@
+id=HyperUnlocked
+name=HyperUnlocked
+version=v2.3.2
+versionCode=232
+author=ukriu
+description=Unlock high-end Xiaomi features on all of your Xiaomi devices!
+updateJson=https://raw.githubusercontent.com/ukriu/HyperUnlocked/main/update.json
+banner=https://raw.githubusercontent.com/ukriu/HyperUnlocked/refs/heads/main/banner/HyperUnlockedBanner.png

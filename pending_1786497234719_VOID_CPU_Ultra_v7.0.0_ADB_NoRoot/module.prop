@@ -1,0 +1,9 @@
+id=void_cpu
+name=VOID CPU Ultra v7.0.0 (No-Root)
+version=v7.0.0
+versionCode=70000
+author=VOID X ATLASX
+description=CPU/GPU Performance Optimizer | 50 tweaks | 6 categorias | ADB No-Root
+axeronPlugin=10400
+minAxManagerVersion=3.0.0
+banner=banner.png

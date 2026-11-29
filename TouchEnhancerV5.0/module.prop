@@ -1,0 +1,8 @@
+id=TouchEnhancer
+name=Touch Enhancer
+version=V5 (2026.10.03)
+versionCode=50
+author=RAAJK20Pro
+description=Enhanced touch responsiveness and smooth scrolling with balanced system tuning
+updateJson=https://raw.githubusercontent.com/RAAJK20Pro/TouchEnhancer/main/update.json
+banner=background.jpg

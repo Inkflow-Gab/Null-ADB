@@ -1,0 +1,8 @@
+id=enrique_brach-amethyst_ram
+name=Amethyst RAM
+version=v2.1.0-beta
+versionCode=210
+author=Enrique Brach
+description=Amethyst RAM brings fluidity and harmony to Android memory with dynamic background management, smart auto-compaction, and an interactive volume key menu.
+axeronPlugin=10000
+banner=banner.png

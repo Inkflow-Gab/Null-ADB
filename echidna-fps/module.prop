@@ -1,0 +1,8 @@
+id=echidna_fps
+name=Echidna FPS
+version=v2.1
+versionCode=3
+author=VOID_ADB
+description=FPS only: exactly 40 functions that unlock or hold game FPS via ADB, no root. v2.1: no lag sources in game (fixed performance and thermal hint now opt-in, zero dumpsys while playing, safe once-per-match cleaner), Universal Unlock reads game files by content on every readable Android/data path and edits closed games at once with per-game results (Apply now), Select all / Clear in every picker, refresh rate only within the current resolution, works on busybox, toybox and mksh (Android 9-16). Exact restore, 4 languages. Follows VOID GPU Engine game detection.
+axeronPlugin=10000
+banner=banner.jpg

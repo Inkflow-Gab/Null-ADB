@@ -1,0 +1,9 @@
+id=MLBB
+name=MLBB
+version=67
+versionCode=67
+author=Hangulএ
+description=Unlock Ultra Graphics, 120FPS, Change GPU Rendering, Change OpenGL ES Version, Improve Internet Connection, Touch Improvement, etc for Mobile Legends: Bang Bang.
+axeronPlugin=10400
+minAxManagerVersion=3.0.0
+banner=banner.png

@@ -1,0 +1,6 @@
+#!/system/bin/sh
+# echidna <command>  - Echidna FPS CLI (lives in <plugin>/system/bin)
+D=$(cd "${0%/*}/../.." 2>/dev/null && pwd)
+[ -f "$D/core.sh" ] || for d in "$AXERONDIR/plugins/echidna_fps" /data/user_de/0/com.android.shell/axeron/plugins/echidna_fps /data/local/tmp/AxManager/plugins/echidna_fps /data/adb/modules/echidna_fps; do [ -f "$d/core.sh" ] && D=$d && break; done
+[ -f "$D/core.sh" ] || { echo "Echidna FPS not found"; exit 1; }
+MODDIR=$D exec sh "$D/core.sh" "$@"
