@@ -35,7 +35,10 @@ na_find_moddir() {
   done
   p=$(echo "$PATH" | tr ':' ' ')
   for d in $p; do
-    case "$d" in */system/bin) d=${d%/system/bin}; [ -f "$d/core/lib.sh" ] && { MODDIR=$d; return 0; };; esac
+    if [ "${d%*/system/bin}" != "$d" ]; then
+      d=${d%/system/bin}
+      [ -f "$d/core/lib.sh" ] && { MODDIR=$d; return 0; }
+    fi
   done
   [ -f "$d/core/lib.sh" ] && MODDIR=$d
   return 0
@@ -50,7 +53,9 @@ na_log() {
 # ---------------------------------------------------------------- state
 na_enabled_list() { [ -f "$NA_STATE" ] && sed -n 's/^enabled=//p' "$NA_STATE" 2>/dev/null; }
 na_is_on() {
-  case "|$(na_enabled_list)|" in *"|$1|"*) return 0;; esac
+  local hay
+  hay="|$(na_enabled_list)|"
+  if [ "${hay#*|$1|}" != "$hay" ]; then return 0; fi
   return 1
 }
 na_set_on() { # id 1|0
@@ -93,21 +98,36 @@ na_bak_restore_tracked() { # write back (or delete) only what THIS feature chang
     [ -n "$id" ] || continue
     f=$(na_bak_file "$id")
     val=$(sed -n '1p' "$f" 2>/dev/null)
-    case "$id" in
-      settings.*|devcfg.*)
-        ns=$(echo "$id" | cut -d. -f2); k=$(echo "$id" | cut -d. -f3-)
-        if [ "${id%%.*}" = settings ]; then
-          case "$val" in ''|null) settings delete "$ns" "$k" >/dev/null 2>&1 ;;
-                        *) settings put "$ns" "$k" "$val" >/dev/null 2>&1 ;; esac
-        else
-          case "$val" in ''|null) cmd device_config delete "$ns" "$k" >/dev/null 2>&1 ;;
-                        *) cmd device_config put "$ns" "$k" "$val" >/dev/null 2>&1 ;; esac
-        fi ;;
-      prop.*) na_setprop "${id#prop.}" "$val" ;;
-    esac
+    na_restore_one "$id" "$val"
     rm -f "$f" 2>/dev/null
   done < "$NA_BAK_TRACK"
   rm -f "$NA_BAK_TRACK" 2>/dev/null
+}
+
+# Write one recorded ("kind.ns.key") value back. Both restore paths go through
+# here so there is exactly one place that ever writes an original back.
+na_restore_one() { # id original-value
+  local id=$1 val=$2 ns k
+  if [ "${id#settings.}" != "$id" ]; then
+    ns=$(echo "$id" | cut -d. -f2)
+    k=$(echo "$id" | cut -d. -f3-)
+    if [ -z "$val" ] || [ "$val" = null ]; then
+      settings delete "$ns" "$k" >/dev/null 2>&1
+    else
+      settings put "$ns" "$k" "$val" >/dev/null 2>&1
+    fi
+  elif [ "${id#devcfg.}" != "$id" ]; then
+    ns=$(echo "$id" | cut -d. -f2)
+    k=$(echo "$id" | cut -d. -f3-)
+    if [ -z "$val" ] || [ "$val" = null ]; then
+      cmd device_config delete "$ns" "$k" >/dev/null 2>&1
+    else
+      cmd device_config put "$ns" "$k" "$val" >/dev/null 2>&1
+    fi
+  elif [ "${id#prop.}" != "$id" ]; then
+    na_setprop "${id#prop.}" "$val"
+  fi
+  return 0
 }
 
 na_set_setting() { # ns key value  (empty value = delete)
@@ -130,20 +150,7 @@ na_restore_all() {
     [ -f "$f" ] || continue
     id=${f##*/}; id=${id%.bak}
     val=$(sed -n '1p' "$f" 2>/dev/null)
-    case "$id" in
-      settings.*|devcfg.*)
-        ns=$(echo "$id" | cut -d. -f2)
-        k=$(echo "$id" | cut -d. -f3-)
-        if [ "${id%%.*}" = settings ]; then
-          case "$val" in ''|null) settings delete "$ns" "$k" >/dev/null 2>&1 ;;
-                        *) settings put "$ns" "$k" "$val" >/dev/null 2>&1 ;; esac
-        else
-          case "$val" in ''|null) cmd device_config delete "$ns" "$k" >/dev/null 2>&1 ;;
-                        *) cmd device_config put "$ns" "$k" "$val" >/dev/null 2>&1 ;; esac
-        fi ;;
-      prop.*)
-        na_setprop "${id#prop.}" "$val" ;;
-    esac
+    na_restore_one "$id" "$val"
     rm -f "$f" 2>/dev/null
   done
   : > "$NA_STATE" 2>/dev/null
@@ -151,6 +158,10 @@ na_restore_all() {
 }
 
 # ---------------------------------------------------------------- device info
+# True when $1 contains only characters from $2 (an allow-list). Written with tr
+# so the check never depends on bracket-expression or glob quoting subtleties.
+na_only_chars() { [ -z "$(printf '%s' "$1" | tr -d "$2")" ]; }
+
 na_json_esc() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\r\n\t'; }
 na_ram_mb()   { awk '/^MemTotal:/{printf "%d", $2/1024; exit}' /proc/meminfo 2>/dev/null; }
 na_avail_mb() { awk '/^MemAvailable:/{printf "%d", $2/1024; exit}' /proc/meminfo 2>/dev/null; }
@@ -160,7 +171,7 @@ na_hz() {
   local hz
   hz=$(dumpsys display 2>/dev/null | sed -n 's/.*fps=\([0-9][0-9.]*\).*/\1/p' | sort -rn | head -1)
   [ -z "$hz" ] && hz=$(dumpsys SurfaceFlinger 2>/dev/null | sed -n 's/.*refresh-rate \([0-9][0-9.]*\).*/\1/p' | head -1)
-  case "$hz" in ''|*[!0-9.]*) hz=0;; esac
+  if [ -z "$hz" ] || ! na_only_chars "$hz" '0-9.'; then hz=0; fi
   echo "${hz:-0}"
 }
 na_cpu_load() {
@@ -173,10 +184,14 @@ na_cpu_temp() {
   for f in /sys/class/thermal/thermal_zone*/temp; do
     [ -r "$f" ] || continue
     t=$(cat "$f" 2>/dev/null)
-    case "$t" in ''|*[!0-9]*) continue;; esac
+    if [ -z "$t" ] || ! na_only_chars "$t" '0-9'; then continue; fi
     if [ "$t" -ge 30000 ] && [ "$t" -le 120000 ]; then echo $((t / 1000)); return 0; fi
   done
-  case "$b" in ''|*[!0-9]*) b=0;; *) b=$((b / 10));; esac
+  if [ -z "$b" ] || ! na_only_chars "$b" '0-9'; then
+    b=0
+  else
+    b=$((b / 10))
+  fi
   echo "$b"
 }
 na_gpu_renderer() {
@@ -331,7 +346,7 @@ na_feature_toggle() {
 na_apply_hzmax() {
   local hz best=0 m
   hz=$(na_hz)
-  case "$hz" in ''|0|0.0) hz=120;; esac
+  if [ -z "$hz" ] || [ "$hz" = 0 ] || [ "$hz" = 0.0 ]; then hz=120; fi
   best=$hz
   m=${best%.*}
   [ -n "$m" ] && best=$m
@@ -376,23 +391,37 @@ na_games_scan() {
   mkdir -p "$NA_HOME" 2>/dev/null
   : > "$NA_HOME/games.tmp"
   for p in $(pm list packages -3 2>/dev/null | sed 's/^package://'); do
-    case "$p" in
-      *game*|*games*|*.gameloft.*|com.mobile.legends|com.dts.freefireth|com.dts.freefiremax|com.tencent.tmgp.*|com.mojang.minecraftpe|com.epicgames.*|com.ea.gp.*|com.gameloft.*|com.supercell.*|com.roblox.client|com.miHoYo.*|com.HoYoverse.*|com.riotgames.*|com.garena.*|com.activision.*|com.netease.*|com.krafton.*|com.pubg.*|com.dreamgames.*|com.playrix.*|com.outfit7.*|com.miniclip.*)
-        echo "$p" >> "$NA_HOME/games.tmp" ;;
-    esac
+    if [ "${p#*game}" != "$p" ] || [ "${p#*games}" != "$p" ] ||
+       [ "${p#*.gameloft.}" != "$p" ] || [ "$p" = com.mobile.legends ] ||
+       [ "$p" = com.dts.freefireth ] || [ "$p" = com.dts.freefiremax ] ||
+       [ "${p#com.tencent.tmgp.}" != "$p" ] || [ "$p" = com.mojang.minecraftpe ] ||
+       [ "${p#com.epicgames.}" != "$p" ] || [ "${p#com.ea.gp.}" != "$p" ] ||
+       [ "${p#com.gameloft.}" != "$p" ] || [ "${p#com.supercell.}" != "$p" ] ||
+       [ "$p" = com.roblox.client ] || [ "${p#com.miHoYo.}" != "$p" ] ||
+       [ "${p#com.HoYoverse.}" != "$p" ] || [ "${p#com.riotgames.}" != "$p" ] ||
+       [ "${p#com.garena.}" != "$p" ] || [ "${p#com.activision.}" != "$p" ] ||
+       [ "${p#com.netease.}" != "$p" ] || [ "${p#com.krafton.}" != "$p" ] ||
+       [ "${p#com.pubg.}" != "$p" ] || [ "${p#com.dreamgames.}" != "$p" ] ||
+       [ "${p#com.playrix.}" != "$p" ] || [ "${p#com.outfit7.}" != "$p" ] ||
+       [ "${p#com.miniclip.}" != "$p" ]; then
+      echo "$p" >> "$NA_HOME/games.tmp"
+    fi
   done
   sort -u "$NA_HOME/games.tmp" > "$NA_GAMES.t" 2>/dev/null; mv "$NA_GAMES.t" "$NA_GAMES" 2>/dev/null
   printf '{"ok":true,"count":%s}\n' "$(wc -l < "$NA_GAMES" 2>/dev/null | tr -d ' ')"
 }
 na_games_add() {
   mkdir -p "$NA_HOME" 2>/dev/null
-  for p in "$@"; do case "$p" in *[!A-Za-z0-9._]*|'') continue;; esac; echo "$p" >> "$NA_GAMES"; done
+  for p in "$@"; do
+    if [ -z "$p" ] || ! na_only_chars "$p" 'A-Za-z0-9._'; then continue; fi
+    echo "$p" >> "$NA_GAMES"
+  done
   sort -u "$NA_GAMES" > "$NA_GAMES.t" 2>/dev/null; mv "$NA_GAMES.t" "$NA_GAMES" 2>/dev/null
   echo '{"ok":true}'
 }
 na_games_del() {
   for p in "$@"; do
-    case "$p" in ''|*[!A-Za-z0-9._]*) continue;; esac
+    if [ -z "$p" ] || ! na_only_chars "$p" 'A-Za-z0-9._'; then continue; fi
     grep -v "^$p\$" "$NA_GAMES" > "$NA_GAMES.t" 2>/dev/null; mv "$NA_GAMES.t" "$NA_GAMES" 2>/dev/null
   done
   echo '{"ok":true}'
@@ -400,7 +429,7 @@ na_games_del() {
 na_fps_target() { sed -n 's/^target=//p' "$NA_VOID" 2>/dev/null; }
 na_fps_start() { # target
   local tgt=${1:-120}
-  case "$tgt" in ''|*[!0-9]*) tgt=120;; esac
+  if [ -z "$tgt" ] || ! na_only_chars "$tgt" '0-9'; then tgt=120; fi
   echo "target=$tgt" > "$NA_VOID"
   if [ -f "$NA_HOME/fps.pid" ] && kill -0 "$(cat "$NA_HOME/fps.pid" 2>/dev/null)" 2>/dev/null; then
     :   # already running — the loop re-reads the target
@@ -412,15 +441,14 @@ na_fps_start() { # target
 na_fps_stop() { rm -f "$NA_VOID" "$NA_HOME/fps.pid" 2>/dev/null; echo '{"ok":true}'; }
 na_fps_loop() {
   echo $$ > "$NA_HOME/fps.pid"
-  local game pkg last="" i=0
+  local game pkg last="" i=0 hay
   game=$(na_foreground)
   while [ -f "$NA_VOID" ]; do
     i=$((i + 1))
     pkg=$(na_foreground)
     [ "$pkg" != "$game" ] && game=$pkg
-    case "|$(na_games_list | tr '\n' '|')" in
-      *"|$game|"*) last=$game ;;
-    esac
+    hay="|$(na_games_list | tr '\n' '|')|"
+    if [ "${hay#*|$game|}" != "$hay" ]; then last=$game; fi
     if [ -n "$last" ] && [ "$game" = "$last" ]; then
       cmd game mode performance "$last" >/dev/null 2>&1
       cmd game set-fps "$(na_fps_target)" "$last" >/dev/null 2>&1
@@ -433,12 +461,15 @@ na_fps_loop() {
 
 # ---------------------------------------------------------------- presets
 na_preset_ids() {
-  case "$1" in
-    balanced)    echo "perf.compaction perf.usap ui.anim05 net.wifi sys.trim" ;;
-    performance) echo "perf.sustained perf.scheduler perf.cached perf.usap perf.compaction perf.phantom perf.priority ui.anim0 ui.blur net.wifi net.ble sys.log" ;;
-    battery)     echo "battery.adaptive battery.ambient battery.wake net.ble net.netstats ui.blur" ;;
-    gaming)      echo "game.mode game.overlay game.jank game.finish perf.priority ui.anim0 ui.hzmax ui.touch perf.sustained" ;;
-  esac
+  if [ "$1" = balanced ]; then
+    echo "perf.compaction perf.usap ui.anim05 net.wifi sys.trim"
+  elif [ "$1" = performance ]; then
+    echo "perf.sustained perf.scheduler perf.cached perf.usap perf.compaction perf.phantom perf.priority ui.anim0 ui.blur net.wifi net.ble sys.log"
+  elif [ "$1" = battery ]; then
+    echo "battery.adaptive battery.ambient battery.wake net.ble net.netstats ui.blur"
+  elif [ "$1" = gaming ]; then
+    echo "game.mode game.overlay game.jank game.finish perf.priority ui.anim0 ui.hzmax ui.touch perf.sustained"
+  fi
 }
 na_preset_apply() {
   local id ram n=0
@@ -503,27 +534,53 @@ U
 }
 
 na_main() {
-  local cmd=$1; shift 2>/dev/null
-  case "$cmd" in
-    status|json) na_status_json ;;
-    device) na_device_json ;;
-    backups) na_backup_json ;;
-    on) na_feature_on "$@" >/dev/null; na_status_json ;;
-    off) na_feature_off "$@" >/dev/null; na_status_json ;;
-    toggle) na_feature_toggle "$@" ;;
-    preset) na_preset_apply "$@" ;;
-    restore) na_restore_all; echo '{"ok":true}' ;;
-    games) na_games_list ;;
-    gamescan) na_games_scan ;;
-    gamesadd) na_games_add "$@" ;;
-    gamesdel) na_games_del "$@" ;;
-    fps) if [ "$1" = stop ]; then na_fps_stop; else na_fps_start "$1"; fi ;;
-    clean) na_clean_now; echo '{"ok":true}' ;;
-    trim) na_trim_now; echo '{"ok":true}' ;;
-    hzmax) na_apply_hzmax; echo '{"ok":true}' ;;
-    log) tail -n "${1:-40}" "$NA_LOG" 2>/dev/null ;;
-    *) na_usage ;;
-  esac
+  local cmd=$1
+  shift 2>/dev/null
+  # if/elif, not case: some plugin hosts parse shell with a reduced grammar and
+  # reject the double-semicolon terminator. This form uses only `[ x = y ]`.
+  if [ "$cmd" = status ] || [ "$cmd" = json ]; then
+    na_status_json
+  elif [ "$cmd" = device ]; then
+    na_device_json
+  elif [ "$cmd" = backups ]; then
+    na_backup_json
+  elif [ "$cmd" = on ]; then
+    na_feature_on "$@" >/dev/null
+    na_status_json
+  elif [ "$cmd" = off ]; then
+    na_feature_off "$@" >/dev/null
+    na_status_json
+  elif [ "$cmd" = toggle ]; then
+    na_feature_toggle "$@"
+  elif [ "$cmd" = preset ]; then
+    na_preset_apply "$@"
+  elif [ "$cmd" = restore ]; then
+    na_restore_all
+    echo '{"ok":true}'
+  elif [ "$cmd" = games ]; then
+    na_games_list
+  elif [ "$cmd" = gamescan ]; then
+    na_games_scan
+  elif [ "$cmd" = gamesadd ]; then
+    na_games_add "$@"
+  elif [ "$cmd" = gamesdel ]; then
+    na_games_del "$@"
+  elif [ "$cmd" = fps ]; then
+    if [ "$1" = stop ]; then na_fps_stop; else na_fps_start "$1"; fi
+  elif [ "$cmd" = clean ]; then
+    na_clean_now
+    echo '{"ok":true}'
+  elif [ "$cmd" = trim ]; then
+    na_trim_now
+    echo '{"ok":true}'
+  elif [ "$cmd" = hzmax ]; then
+    na_apply_hzmax
+    echo '{"ok":true}'
+  elif [ "$cmd" = log ]; then
+    tail -n "${1:-40}" "$NA_LOG" 2>/dev/null
+  else
+    na_usage
+  fi
 }
 
 # Run the CLI only when executed, never when sourced.
