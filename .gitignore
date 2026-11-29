@@ -10,4 +10,5 @@ package-lock.json
 .DS_Store
 Thumbs.db
 *.swp
-nulladb-v*.zip
+# root build output only — releases/ is committed on purpose
+/nulladb-v*.zip
