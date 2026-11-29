@@ -5,7 +5,7 @@
 # POSIX sh: runs on busybox ash, dash, mksh (Android), toybox and bash.
 # Every operation is backed up before it is written and restored exactly.
 # ============================================================================
-NA_VERSION="1.0.1"
+NA_VERSION="1.0.2"
 # optional environment used below — default them so `set -u` callers are safe
 : "${MODDIR:=}"
 : "${AXERONDIR:=}"
@@ -15,6 +15,9 @@ NA_STATE="$NA_HOME/state.conf"  # enabled=<id>|<id>|...
 NA_LOG="$NA_HOME/actions.log"
 NA_VOID="$NA_HOME/void.conf"    # frame-rate holder state
 NA_GAMES="$NA_HOME/games.list"
+# Never assume the manager created the data dir: a read-only or unexpected
+# install path must not turn every toggle into a write error.
+mkdir -p "$NA_HOME" 2>/dev/null || NA_HOME="/data/local/tmp/nulladb"
 mkdir -p "$NA_BAK" 2>/dev/null
 
 # ---------------------------------------------------------------- module dir
@@ -363,7 +366,11 @@ na_dns() { # <hostname> | reset
 }
 
 # ---------------------------------------------------------------- games + frame-rate holder
-na_games_list() { [ -f "$NA_GAMES" ] && awk 'NF' "$NA_GAMES" 2>/dev/null; }
+na_games_list() {
+  # Empty list is a valid answer, not an error: always exit 0.
+  if [ -f "$NA_GAMES" ]; then awk 'NF' "$NA_GAMES" 2>/dev/null; fi
+  return 0
+}
 na_games_scan() {
   local p
   mkdir -p "$NA_HOME" 2>/dev/null

@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="banner.svg" alt="Null-ADB — Android Performance Suite by Gab" width="100%">
+<img src="anime-banner-full.jpg" alt="Null-ADB — Android Performance Suite by Gab" width="100%">
 
 # NULL-ADB
 
 **A single, reversible performance layer for Android — 56 switches, one animated dashboard, zero guesswork.**
 
-Author &amp; developer: **Gab** · `v1.0.0`
+Author &amp; developer: **Gab** · `v1.0.1`
 
 [![Android](https://img.shields.io/badge/Android-10%20–%2016-22e0ff?style=flat-square)](#requirements)
 [![Root](https://img.shields.io/badge/Root-optional-7c5cff?style=flat-square)](#root-vs-shell)
@@ -152,8 +152,13 @@ nulladb/
 ├─ core/lib.sh            the whole engine: registry, backups, CLI, JSON
 ├─ system/bin/nulladb     CLI entry point
 ├─ webroot/               the dashboard
-├─ banner.svg             animated banner (README)
-├─ banner.png             static banner (module.prop)
+├─ banner.svg             animated anime banner — 544 KB, art embedded
+├─ banner.png             static anime banner (module.prop)
+├─ banner.jpg             same art, JPEG for listings
+├─ anime-banner-full.jpg  1600×900 key visual (README / social)
+├─ anime-banner.webp      compact copy used by listings
+├─ core/bridge.sh         resilient shell entry point (see Troubleshooting)
+├─ .assets-src/           font + art sources and the reproducible builders
 ├─ legacy/                the eight original modules, untouched
 ├─ docs/CREDITS.md        what came from where
 ├─ preview/index.html     open this to preview the WebUI locally

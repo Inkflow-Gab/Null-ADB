@@ -10,7 +10,7 @@ ui_print "  ██╔██╗ ██║██║   ██║██║     █�
 ui_print "  ██║╚██╗██║██║   ██║██║     ██║         ██╔══██║██║  ██║██╔══██╗"
 ui_print "  ██║ ╚████║╚██████╔╝███████╗███████╗    ██║  ██║██████╔╝██████╔╝"
 ui_print "  ╚═╝  ╚═══╝ ╚═════╝ ╚══════╝╚══════╝    ╚═╝  ╚═╝╚═════╝ ╚═════╝ "
-ui_print "              v1.0.1  ·  by Gab"
+ui_print "              v1.0.2  ·  by Gab"
 ui_print " "
 
 api=$(getprop ro.build.version.sdk)
@@ -65,6 +65,6 @@ ui_print "  ╠═════════════════════�
 ui_print "  ║  ◈ Reboot once to mount everything       ║"
 ui_print "  ║  ◈ Then open the WebUI and tap ACTIVATE  ║"
 ui_print "  ║  ◈ Or use the Action button to toggle    ║"
-ui_print "  ║  ◈ Null-ADB by Gab · v1.0.1             ║"
+ui_print "  ║  ◈ Null-ADB by Gab · v1.0.2             ║"
 ui_print "  ╚══════════════════════════════════════════╝"
 ui_print " "

@@ -15,7 +15,7 @@
   var HAS_KSU = !!KSU && typeof KSU.exec === "function";
   var MODDIR = "";
   var DATA = "/data/local/tmp/nulladb";
-  var VER = "v1.0.1";
+  var VER = "v1.0.2";
 
   /* ---------------------------------------------------------------- helpers */
   function $(s, r) { return (r || document).querySelector(s); }
@@ -67,35 +67,53 @@
   }
 
   /* Two ways to reach the module, tried in order:
-     1. core/bridge.sh — one stable, dash/mksh-safe entry point (v1.0.1+)
+     1. core/bridge.sh — one stable, dash/mksh-safe entry point (v1.0.2+)
      2. the inline bootstrap — keeps v1.0.0 installs working during an update */
   var DATA_DIR = "/data/local/tmp/nulladb";
+  // Remember the module dir the manager reported: every command re-uses it, so
+  // the bridge is found even when the WebUI runs from a different cwd.
+  var MODDIR_HINT = "";
   var DATA = DATA_DIR;                       // kept as an alias for older paths
   // Build the bridge invocation. The shell snippet is assembled from arrays so
   // quoting can never drift: every JS escape here is deliberate and flat.
-  var BRIDGE_TAIL = 'exec sh \"$c\" \"$@\"; }; done; ' +
-                    'echo \"Null-ADB: bridge not found\" >&2; exit 2';
-  var BRIDGE_SEARCH = '/data/adb/modules/nulladb/core/bridge.sh \"$AXERONDIR/plugins/nulladb/core/bridge.sh\" ' +
-                      '/data/local/tmp/AxManager/plugins/nulladb/core/bridge.sh';
-  var BRIDGE = 'D=\"${MODDIR_PLACEHOLDER}\"; ' +
-    'for c in \"$D/core/bridge.sh\" \"$D/../core/bridge.sh\" \"$(pwd)/core/bridge.sh\" ' +
-    BRIDGE_SEARCH + '; do ' +
-    '[ -f \"$c\" ] && { NA_DATA_DIR=\"' + DATA_DIR + '\" ' + BRIDGE_TAIL + '; ';
+  // Bridge snippet: pick the first existing core/bridge.sh, THEN exec it once
+  // with the caller's arguments. (Executing inside the loop would hand the
+  // bridge "$@" before core() has appended the command.)
+  var BRIDGE_CANDIDATES = [
+    '\"$D/core/bridge.sh\"',
+    '\"$D/../core/bridge.sh\"',
+    '\"$(pwd)/core/bridge.sh\"',
+    '/data/adb/modules/nulladb/core/bridge.sh',
+    '\"$AXERONDIR/plugins/nulladb/core/bridge.sh\"',
+    '/data/local/tmp/AxManager/plugins/nulladb/core/bridge.sh'
+  ].join(" ");
+  // Both snippets are built per call, because DATA_DIR and MODDIR_HINT are only
+  // known after the first na_status_json answer arrives.
+  function bridgeCmd() {
+    return 'D=\"' + (MODDIR_HINT || "${MODDIR_PLACEHOLDER}") + '\"; nc=; for c in ' + BRIDGE_CANDIDATES + '; do ' +
+      '[ -f \"$c\" ] && { nc=\"$c\"; break; }; done; ' +
+      '[ -n \"$nc\" ] || { echo \"Null-ADB: bridge not found\" >&2; exit 2; }; ' +
+      'NA_DATA_DIR=\"' + DATA_DIR + '\" exec sh \"$nc\"';
+  }
 
-  var CORE = 'D="${MODDIR_PLACEHOLDER}"; ' +
+  function coreCmd() {
+    return 'D=\"' + (MODDIR_HINT || "${MODDIR_PLACEHOLDER}") + '\"; ' +
     '[ -f "$D/core/lib.sh" ] || D=$(pwd); ' +
     'if [ ! -f "$D/core/lib.sh" ]; then OIFS=$IFS; IFS=:; for p in $PATH; do q=${p%/system/bin}; ' +
     '[ "$q" != "$p" ] && [ -f "$q/core/lib.sh" ] && { D=$q; break; }; done; IFS=$OIFS; fi; ' +
     '[ -f "$D/core/lib.sh" ] || for d in "$AXERONDIR/plugins/nulladb" /data/user_de/0/com.android.shell/axeron/plugins/nulladb ' +
     '/data/local/tmp/AxManager/plugins/nulladb /data/adb/modules/nulladb; do [ -f "$d/core/lib.sh" ] && D=$d && break; done; ' +
     '[ -f "$D/core/lib.sh" ] || { echo "Null-ADB: module not found" >&2; exit 2; }; ' +
-    'NA_LIB_SOURCED=1 NA_DATA_DIR="' + DATA_DIR + '" . "$D/core/lib.sh"; ';
+    // MODDIR must be set: the file is sourced, so lib.sh cannot use $0 to find
+    // the module (that would be the caller's shell snippet, not lib.sh).
+    'MODDIR="$D" NA_LIB_SOURCED=1 NA_DATA_DIR="' + DATA_DIR + '" . "$D/core/lib.sh"; ';
+  }
 
   function core(args) {
-    return exec(BRIDGE + " " + args).then(function (r) {
+    return exec(bridgeCmd() + " " + args).then(function (r) {
       if (!r.errno) return r.stdout;
       // fallback: older layout without core/bridge.sh
-      return exec(CORE + args).then(function (r2) {
+      return exec(coreCmd() + args).then(function (r2) {
         if (r2.errno) throw new Error(String(r2.stderr || r.stderr || "exit " + r2.errno).trim());
         return r2.stdout;
       });
@@ -128,9 +146,8 @@
       var d = mi.moduleDir || mi.dir || "";
       return typeof d === "object" ? String(d.path || d.absolutePath || "") : String(d || "");
     })();
-    var dirJs = JSON.stringify(MODDIR || "");
-    CORE = CORE.replace('D="${MODDIR_PLACEHOLDER}"', "D=" + dirJs);
-    BRIDGE = BRIDGE.replace('D="${MODDIR_PLACEHOLDER}"', "D=" + dirJs);
+    // bridgeCmd()/coreCmd() read this instead of a template placeholder
+    MODDIR_HINT = MODDIR || "";
   } catch (e) {}
 
   /* ------------------------------------------------------------ persistence */
@@ -334,6 +351,31 @@
     $("#verText").textContent = VER;
     $("#footVer").textContent = VER;
     $("#aboutVer").textContent = VER;
+  }
+
+  /* Sakura petals in the hero — the animated banner's motion, carried into the
+     WebUI. Deliberately few (8) and transform-only so a mid-range phone holds
+     frame rate. Skipped entirely when the user asks for reduced motion. */
+  function renderPetals() {
+    var box = $("#heroSakura");
+    if (!box || box.childNodes.length) return;
+    var calm = false;
+    try {
+      calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch (e) {}
+    if (calm) { box.style.display = "none"; return; }
+    var html = "";
+    for (var i = 0; i < 8; i++) {
+      var dur = 9 + (i % 4) * 3.2;                 // 9 – 18.6 s
+      var delay = "-" + (1.4 + i * 2.15).toFixed(2);   // start mid-flight
+      var left = 6 + (i * 11.8) % 88;              // spread across the card
+      var size = i % 3 === 0 ? 1.25 : (i % 3 === 1 ? 1 : 0.8);
+      html += '<i style="left:' + left.toFixed(1) + "%;animation-duration:" + dur.toFixed(1) +
+        "s;animation-delay:" + delay + "s;transform:scale(" + size + ")";
+      if (i % 2) html += ";filter:hue-rotate(-12deg)";
+      html += '"></i>';
+    }
+    box.innerHTML = html;
   }
 
   function renderTicks() {
@@ -643,7 +685,13 @@
     if (!silent) haptic(6);
     $$(".tab-panel").forEach(function (p) { p.classList.remove("is-active"); });
     var panel = $("#panel-" + tabId);
-    if (panel) panel.classList.add("is-active");
+    if (panel) {
+      panel.classList.add("is-active");
+      // one-shot entrance: re-rendering after a toggle must not replay it
+      panel.classList.add("just-in");
+      clearTimeout(panel._justIn);
+      panel._justIn = setTimeout(function () { panel.classList.remove("just-in"); }, 640);
+    }
     markTab(tabId);
     closeMore();
     $("#searchResults").hidden = true;
@@ -763,6 +811,7 @@
 
   function boot() {
     renderTicks();
+    renderPetals();
     loadLocal();
     if (/[?&]demo(=|&|$)/.test(location.search)) {
       S.features = demoStates();

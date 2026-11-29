@@ -3,8 +3,14 @@ node_modules/
 package-lock.json
 .npm/
 .tmp/
-.assets-src/
 *.log
+
+# asset sources: art + fonts + builders are committed so assets are reproducible,
+# but the throwaway intermediates in work/ are not
+.assets-src/work/
+.assets-src/build/*.png
+.assets-src/build/*.pgm
+.assets-src/*-master.png
 
 # OS / editor noise
 .DS_Store

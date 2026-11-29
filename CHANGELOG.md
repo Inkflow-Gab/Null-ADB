@@ -2,6 +2,26 @@
 
 All notable changes to Null-ADB. Author & developer: **Gab**.
 
+## v1.0.2 — anime identity
+
+### Changed
+- **New banner.** The module banner is now an anime key visual — a girl in a
+  flowing summer dress watching a huge glowing sunset — with the NULL·ADB
+  wordmark set in Dela Gothic One and a pink-to-cyan title gradient.
+- **`banner.svg` is animated.** Drifting sakura petals, a breathing sun bloom,
+  god rays, twinkling stars and a light sweep across the wordmark. All motion is
+  `transform`/`opacity` only and stops under `prefers-reduced-motion`.
+- **The WebUI uses the same artwork** as a slowly drifting layer in the hero,
+  under a graduated veil so every figure keeps full contrast, with eight sakura
+  petals falling in the DOM.
+- Typography in the banner is traced to vector paths, so it looks identical on a
+  phone, in a browser and inside a manager's image renderer — no font install.
+- Banner weight cut from 2.0 MB to 238 KB (8-bit, 256-colour palette).
+
+### Fixed
+- `na_games_list` returned exit 1 when no games had been scanned yet, which made
+  the dashboard report a shell error on first open.
+
 ## v1.0.1 — AxManager plugin support & shell hardening
 
 ### Fixed
