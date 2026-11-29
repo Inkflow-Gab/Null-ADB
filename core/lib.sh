@@ -5,7 +5,7 @@
 # POSIX sh: runs on busybox ash, dash, mksh (Android), toybox and bash.
 # Every operation is backed up before it is written and restored exactly.
 # ============================================================================
-NA_VERSION="1.0.2"
+NA_VERSION="1.0.3"
 # optional environment used below — default them so `set -u` callers are safe
 : "${MODDIR:=}"
 : "${AXERONDIR:=}"

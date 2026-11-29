@@ -10,7 +10,12 @@ ui_print "  ██╔██╗ ██║██║   ██║██║     █�
 ui_print "  ██║╚██╗██║██║   ██║██║     ██║         ██╔══██║██║  ██║██╔══██╗"
 ui_print "  ██║ ╚████║╚██████╔╝███████╗███████╗    ██║  ██║██████╔╝██████╔╝"
 ui_print "  ╚═╝  ╚═══╝ ╚═════╝ ╚══════╝╚══════╝    ╚═╝  ╚═╝╚═════╝ ╚═════╝ "
-ui_print "              v1.0.2  ·  by Gab"
+# Version comes from module.prop, never a literal: this banner said v1.0.2
+# long after the module had moved on.
+MODVER=$(sed -n 's/^version=//p' "${MODPATH:-.}/module.prop" 2>/dev/null | head -1)
+[ -n "$MODVER" ] || MODVER=$(sed -n 's/^version=//p' module.prop 2>/dev/null | head -1)
+[ -n "$MODVER" ] || MODVER="v?"
+ui_print "              $MODVER  ·  by Gab"
 ui_print " "
 
 api=$(getprop ro.build.version.sdk)
@@ -65,6 +70,6 @@ ui_print "  ╠═════════════════════�
 ui_print "  ║  ◈ Reboot once to mount everything       ║"
 ui_print "  ║  ◈ Then open the WebUI and tap ACTIVATE  ║"
 ui_print "  ║  ◈ Or use the Action button to toggle    ║"
-ui_print "  ║  ◈ Null-ADB by Gab · v1.0.2             ║"
+ui_print "  ║  ◈ Null-ADB by Gab · $MODVER"
 ui_print "  ╚══════════════════════════════════════════╝"
 ui_print " "

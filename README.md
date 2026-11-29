@@ -74,8 +74,9 @@ webroot/
 
 ## Install
 
-1. Download **[`releases/nulladb-v1.0.0.zip`](releases/nulladb-v1.0.0.zip)** — direct link, no release page needed.
-   - direct raw URL: `https://raw.githubusercontent.com/Inkflow-Gab/Null-ADB/arena/a6f9782e-null-adb/releases/nulladb-v1.0.0.zip`
+1. Download **[`releases/nulladb-v1.0.3.zip`](releases/nulladb-v1.0.3.zip)** — direct link, no release page needed.
+   - SHA-256 checksum: [`nulladb-v1.0.3.zip.sha256`](releases/nulladb-v1.0.3.zip.sha256)
+   - direct raw URL: `https://raw.githubusercontent.com/Inkflow-Gab/Null-ADB/arena/a6f9782e-null-adb/releases/nulladb-v1.0.3.zip`
    - or run `sh build.sh` yourself
 2. Flash it in **KernelSU / AxManager / Magisk** — Android 10+ (API 29).
 3. Reboot once so the module mounts.
@@ -123,7 +124,7 @@ Null-ADB probes capabilities at install time (`settings`, `cmd`, `device_config`
 ## Build & test
 
 ```sh
-sh build.sh            # -> nulladb-v1.0.0.zip
+sh build.sh            # -> nulladb-v1.0.3.zip
 sh tests/run.sh        # core: 84 assertions on dash + busybox ash
 node tests/ui.test.js  # WebUI: 34 assertions in jsdom
 ```
@@ -152,11 +153,11 @@ nulladb/
 ├─ core/lib.sh            the whole engine: registry, backups, CLI, JSON
 ├─ system/bin/nulladb     CLI entry point
 ├─ webroot/               the dashboard
-├─ banner.svg             animated anime banner — 544 KB, art embedded
-├─ banner.png             static anime banner (module.prop)
-├─ banner.jpg             same art, JPEG for listings
-├─ anime-banner-full.jpg  1600×900 key visual (README / social)
-├─ anime-banner.webp      compact copy used by listings
+├─ banner.svg             minimal anime banner — 4.7 KB, hand-written, static
+├─ banner.png             same banner raster (module.prop), 104 KB
+├─ banner.jpg             JPEG for listings, 34 KB
+├─ anime-banner-full.jpg  1600×900 key visual (README / social), 76 KB
+├─ anime-banner.webp      compact copy used by listings, 7.5 KB
 ├─ core/bridge.sh         resilient shell entry point (see Troubleshooting)
 ├─ .assets-src/           font + art sources and the reproducible builders
 ├─ legacy/                the eight original modules, untouched

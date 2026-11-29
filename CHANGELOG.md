@@ -2,6 +2,45 @@
 
 All notable changes to Null-ADB. Author & developer: **Gab**.
 
+## Unreleased — minimalist pass + install fix
+
+### Fixed
+- **Install no longer fails with `syntax error: unexpected ";"`.** `core/lib.sh`
+  and `core/bridge.sh` are written without a single `case` statement: every
+  dispatch is now an `if`/`elif` chain testing `[ "$x" = y ]`. Some plugin hosts
+  parse shell with a reduced grammar that rejects the double-semicolon
+  terminator, which is why the scripts passed dash, mksh, busybox ash and
+  ShellCheck yet still failed to install. Semantics are unchanged, and both
+  restore paths now share one `na_restore_one()`.
+
+### Changed
+- **The WebUI is minimalist, and much lighter.** The hero keeps only the key
+  visual and one wash; the animated sakura, the aurora, the drifting art layer,
+  the perspective grid, the blurred orbs, the scan band and the grain overlay
+  are all gone. Every looping animation in the dashboard was removed — the swept
+  conic ring, the orbiting dots, the pulsing dial and the blinking status dot.
+- **`backdrop-filter` removed from all six glass surfaces.** The sticky top bar
+  and search bar re-blurred the page behind them on every scroll frame, which
+  was the single most expensive thing in the UI on a phone GPU.
+- Device polling is idempotent and slower: the hero and device grid are only
+  repainted when a reading actually changes, and the interval went 5s → 10s.
+- **New banner, minimalist.** One small figure at the horizon, flat cream type,
+  a single hairline rule, no glow, no grain, no vignette. The SVG is written by
+  hand at **4.7 KB**, down from 556 KB, with the figure traced to one path and
+  nothing animating. Every derivative shrank with it:
+
+  | asset | before | after |
+  | --- | ---: | ---: |
+  | `banner.svg` | 556 KB | **4.7 KB** |
+  | `banner.png` | 238 KB | **104 KB** |
+  | `banner.jpg` | 177 KB | **34 KB** |
+  | `anime-banner-full.jpg` | 412 KB | **76 KB** |
+  | `anime-banner.webp` | 34 KB | **7.5 KB** |
+  | `webroot/css/app.css` | 46 KB | **40 KB** |
+
+- `banner-anime.png` / `banner-anime.jpg` are gone; `banner.png` is the artifact
+  the build ships and `module.prop` points at.
+
 ## v1.0.2 — anime identity
 
 ### Changed

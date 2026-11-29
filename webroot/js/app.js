@@ -15,7 +15,7 @@
   var HAS_KSU = !!KSU && typeof KSU.exec === "function";
   var MODDIR = "";
   var DATA = "/data/local/tmp/nulladb";
-  var VER = "v1.0.2";
+  var VER = "v1.0.3";
 
   /* ---------------------------------------------------------------- helpers */
   function $(s, r) { return (r || document).querySelector(s); }
@@ -206,10 +206,17 @@
     });
   }
 
+  /* Refresh the live numbers. Only the figures actually change between polls,
+     so each one is written only when its value differs: assigning textContent
+     forces layout, and doing that to a grid of cells every few seconds is
+     wasted work on the low-end phones this runs on. */
   function syncDevice() {
     return core("na_device_json").then(function (o) {
       var d = readJson(o);
-      if (d) { S.device = d; renderHero(); renderDevice(); }
+      if (!d) return;
+      var changed = JSON.stringify(d) !== JSON.stringify(S.device);
+      S.device = d;
+      if (changed) { renderHero(); renderDevice(); }
     }).catch(function () {});
   }
 
@@ -351,31 +358,6 @@
     $("#verText").textContent = VER;
     $("#footVer").textContent = VER;
     $("#aboutVer").textContent = VER;
-  }
-
-  /* Sakura petals in the hero — the animated banner's motion, carried into the
-     WebUI. Deliberately few (8) and transform-only so a mid-range phone holds
-     frame rate. Skipped entirely when the user asks for reduced motion. */
-  function renderPetals() {
-    var box = $("#heroSakura");
-    if (!box || box.childNodes.length) return;
-    var calm = false;
-    try {
-      calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    } catch (e) {}
-    if (calm) { box.style.display = "none"; return; }
-    var html = "";
-    for (var i = 0; i < 8; i++) {
-      var dur = 9 + (i % 4) * 3.2;                 // 9 – 18.6 s
-      var delay = "-" + (1.4 + i * 2.15).toFixed(2);   // start mid-flight
-      var left = 6 + (i * 11.8) % 88;              // spread across the card
-      var size = i % 3 === 0 ? 1.25 : (i % 3 === 1 ? 1 : 0.8);
-      html += '<i style="left:' + left.toFixed(1) + "%;animation-duration:" + dur.toFixed(1) +
-        "s;animation-delay:" + delay + "s;transform:scale(" + size + ")";
-      if (i % 2) html += ";filter:hue-rotate(-12deg)";
-      html += '"></i>';
-    }
-    box.innerHTML = html;
   }
 
   function renderTicks() {
@@ -811,7 +793,6 @@
 
   function boot() {
     renderTicks();
-    renderPetals();
     loadLocal();
     if (/[?&]demo(=|&|$)/.test(location.search)) {
       S.features = demoStates();
@@ -838,11 +819,13 @@
       setTimeout(function () { var s = $("#splash"); if (s && s.parentNode) s.parentNode.removeChild(s); }, 700);
     }, HAS_KSU ? 700 : 1100);
 
-    // live stats: refresh while visible, slow down when hidden
+    // live stats: poll only while the home or device tab is visible. Device
+    // figures move on a scale of tens of seconds, so 10s is plenty and halves
+    // the number of shell round-trips behind the UI.
     setInterval(function () {
       if (document.hidden) return;
       if (S.activeTab === "home" || S.activeTab === "device") syncDevice();
-    }, 5000);
+    }, 10000);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

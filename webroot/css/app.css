@@ -58,39 +58,13 @@ code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:8px}
 
 /* ─────────────────────────── ambient background ─────────────────────────── */
-.void{position:fixed;inset:0;z-index:-1;overflow:hidden;
-  background:
-    radial-gradient(110% 70% at 50% -12%,#0a1430 0%,#05080f 52%,#03050a 100%)}
-.void-grid{position:absolute;inset:-40% -20%;
-  background-image:linear-gradient(rgba(126,166,255,.05) 1px,transparent 1px),
-                   linear-gradient(90deg,rgba(126,166,255,.05) 1px,transparent 1px);
-  background-size:46px 46px;
-  transform:perspective(440px) rotateX(64deg) translateY(-10%);
-  mask-image:radial-gradient(ellipse 70% 55% at 50% 26%,#000 12%,transparent 70%);
-  -webkit-mask-image:radial-gradient(ellipse 70% 55% at 50% 26%,#000 12%,transparent 70%);
-  animation:gridDrift 28s linear infinite}
-@keyframes gridDrift{to{background-position:0 46px,46px 0}}
-.void-orb{position:absolute;border-radius:50%;filter:blur(74px);will-change:transform;mix-blend-mode:screen}
-.void-orb.o1{width:360px;height:360px;left:-130px;top:-100px;
-  background:radial-gradient(circle,rgba(46,230,255,.42),transparent 68%);animation:float1 19s var(--ease) infinite alternate}
-.void-orb.o2{width:400px;height:400px;right:-160px;top:20%;
-  background:radial-gradient(circle,rgba(139,115,255,.46),transparent 68%);animation:float2 24s var(--ease) infinite alternate}
-.void-orb.o3{width:320px;height:320px;left:6%;bottom:-150px;
-  background:radial-gradient(circle,rgba(255,86,219,.28),transparent 70%);animation:float1 28s var(--ease) infinite alternate-reverse}
-@keyframes float1{to{transform:translate3d(64px,84px,0) scale(1.2)}}
-@keyframes float2{to{transform:translate3d(-74px,64px,0) scale(1.14)}}
-.void-scan{position:absolute;inset:0;height:42%;
-  background:linear-gradient(180deg,transparent 0%,rgba(46,230,255,.05) 46%,rgba(139,115,255,.04) 60%,transparent 100%);
-  animation:scan 10s linear infinite;will-change:transform}
-@keyframes scan{0%{transform:translateY(-120%)}100%{transform:translateY(350%)}}
-/* film grain: masks CSS banding on OLED gradients */
-.void-noise{position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.6'/></svg>")}
-/* vignette: pulls the eye to the centre of the dashboard */
-.void:after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(120% 90% at 50% 30%,transparent 40%,rgba(0,0,0,.55) 100%)}
-body.is-idle .void-orb,body.is-idle .void-scan,body.is-idle .void-grid,
-body.is-idle .core:before,body.is-idle .core-orbit,body.is-idle .hero-aurora{animation-play-state:paused}
+/* One static dusk gradient, edge to edge. The previous layer stacked a drifting
+   perspective grid, three 74px-blurred orbs with mix-blend-mode, a travelling
+   scan band and an SVG-turbulence grain overlay — five composited surfaces
+   repainting continuously, which is what made the dashboard feel heavy. */
+.void{position:fixed;inset:0;z-index:-1;
+  background:linear-gradient(180deg,#080b16 0%,#0b1020 42%,#101733 100%)}
+.void-grid,.void-orb,.void-scan,.void-noise,.void:after{display:none}
 
 /* ──────────────────────────────── splash ──────────────────────────────── */
 .splash{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
@@ -99,11 +73,10 @@ body.is-idle .core:before,body.is-idle .core-orbit,body.is-idle .hero-aurora{ani
 .splash.gone{opacity:0;transform:scale(1.07);pointer-events:none}
 .splash-logo{position:relative;width:100px;height:100px;display:grid;place-items:center}
 .nullglyph{width:100%;height:100%}
-.splash-logo .nullglyph{animation:logoIn 1s var(--ease) both,logoPulse 2.8s ease-in-out 1s infinite}
+.splash-logo .nullglyph{animation:logoIn .5s var(--ease) both}
 @keyframes logoIn{from{opacity:0;transform:scale(.55) rotate(-14deg)}}
 @keyframes logoPulse{50%{filter:drop-shadow(0 0 24px rgba(46,230,255,.6))}}
-.splash-ring{position:absolute;inset:-16px;border-radius:50%;border:1px solid rgba(46,230,255,.3);
-  animation:ringOut 2.6s ease-out infinite}
+.splash-ring{position:absolute;inset:-16px;border-radius:50%;border:1px solid rgba(46,230,255,.18)}
 .splash-ring.r2{animation-delay:1.3s;border-color:rgba(255,86,219,.26)}
 @keyframes ringOut{0%{transform:scale(.72);opacity:.9}100%{transform:scale(1.6);opacity:0}}
 .splash-word{font-size:24px;font-weight:900;letter-spacing:.2em;
@@ -112,7 +85,7 @@ body.is-idle .core:before,body.is-idle .core-orbit,body.is-idle .hero-aurora{ani
 .splash-bar{width:190px;height:3px;border-radius:99px;background:rgba(126,156,214,.16);overflow:hidden;
   box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
 .splash-bar i{display:block;height:100%;width:42%;border-radius:99px;background:var(--grad);
-  box-shadow:0 0 14px rgba(139,115,255,.9);animation:barRun 1.4s var(--ease) infinite}
+  animation:barRun 1.4s var(--ease) infinite}
 @keyframes barRun{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}
 .splash-sub{font-size:12px;color:var(--dim);letter-spacing:.05em;font-weight:600}
 
@@ -121,8 +94,7 @@ body.is-idle .core:before,body.is-idle .core-orbit,body.is-idle .hero-aurora{ani
 
 .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:calc(var(--safe-t) + 14px) 18px 13px;
-  background:linear-gradient(180deg,rgba(4,6,12,.96) 58%,rgba(4,6,12,0));
-  backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25)}
+  background:linear-gradient(180deg,rgba(4,6,12,.96) 58%,rgba(4,6,12,0));-webkit-}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .logo{position:relative;width:44px;height:44px;flex:none;border-radius:15px;display:grid;place-items:center;
   background:linear-gradient(158deg,rgba(46,230,255,.14),rgba(139,115,255,.18));
@@ -151,8 +123,7 @@ body.is-idle .core:before,body.is-idle .core-orbit,body.is-idle .hero-aurora{ani
 
 /* search */
 .searchbar{position:sticky;top:calc(var(--safe-t) + 70px);z-index:29;display:flex;align-items:center;gap:10px;margin:0 14px 10px;padding:11px 13px;
-  background:rgba(12,17,29,.96);border:1px solid var(--line-strong);border-radius:16px;
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:#0b111d;border:1px solid var(--line-strong);border-radius:16px;-webkit-
   box-shadow:0 20px 40px -22px #000,var(--hair);animation:dropIn .26s var(--ease)}
 @keyframes dropIn{from{opacity:0;transform:translateY(-8px)}}
 .searchbar svg{color:var(--cyan);filter:drop-shadow(0 0 8px rgba(46,230,255,.6))}
@@ -168,70 +139,27 @@ body.is-idle .core:before,body.is-idle .core-orbit,body.is-idle .hero-aurora{ani
 @keyframes panelIn{from{opacity:0;transform:translateY(12px)}}
 
 /* ──────────────────────────────── hero ─────────────────────────────────── */
+/* A single flat card: the key visual sits as one still layer, washed once, and
+   nothing above it moves. No aurora, no petals, no drifting art, no inner grid. */
 .hero{position:relative;margin:8px 0 18px;padding:20px 18px 16px;border-radius:var(--r-xl);overflow:hidden;
-  background:
-    radial-gradient(120% 90% at 8% -10%,rgba(46,230,255,.14),transparent 52%),
-    radial-gradient(110% 90% at 100% 0%,rgba(139,115,255,.18),transparent 55%),
-    linear-gradient(168deg,#111827 0%,#0a0f1c 46%,#070a13 100%);
-  border:1px solid var(--line-strong);
-  box-shadow:0 40px 80px -44px rgba(0,0,0,1),0 0 0 1px rgba(0,0,0,.5),var(--hair)}
-/* ── anime key visual inside the hero ──────────────────────────────────────
-   Same artwork as the module banner. It is a fixed layer at the back of the
-   card, washed toward the card colour so every figure keeps AA contrast, and
-   it drifts very slowly: enough to feel alive, not enough to distract. */
+  background:#0b1020;
+  border:1px solid rgba(243,230,216,.10);
+  box-shadow:0 18px 40px -32px rgba(0,0,0,.9)}
 .hero-art{position:absolute;inset:0;z-index:0;pointer-events:none;
   background-image:url("../assets/anime-art.png");
-  background-size:cover;background-position:72% 42%;
-  opacity:.62;filter:saturate(1.18) contrast(1.04);
-  transform:scale(1.08);will-change:transform;
-  animation:artDrift 46s ease-in-out infinite alternate}
-@keyframes artDrift{from{transform:scale(1.08) translate3d(-1.5%,0,0)}
-                    to  {transform:scale(1.16) translate3d(1.5%,-1%,0)}}
-/* veil: keeps the wordmark and dial readable on top of photography */
+  background-size:cover;background-position:center right;background-repeat:no-repeat}
+/* one wash, tuned so the wordmark and the dial clear AA over the art */
 .hero-art-veil{position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:
-    linear-gradient(180deg,rgba(6,9,18,.62) 0%,rgba(6,9,18,.38) 42%,rgba(6,9,18,.86) 100%),
-    radial-gradient(120% 90% at 50% 8%,transparent 18%,rgba(5,8,16,.72) 100%)}
-
-/* drifting sakura petals — the banner's motion, as DOM so it can run in the WebUI */
-.hero-sakura{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-.hero-sakura i{position:absolute;top:-14px;display:block;
-  width:7px;height:11px;border-radius:60% 40% 55% 45%/55% 60% 40% 45%;
-  background:linear-gradient(160deg,#ffe4f0,#ff9ecd);
-  opacity:0;box-shadow:0 0 8px rgba(255,158,205,.55);
-  animation:petalFall linear infinite;will-change:transform,opacity}
-@keyframes petalFall{
-  0%{transform:translate3d(0,-20px,0) rotate(0deg) scale(.9);opacity:0}
-  10%{opacity:.85}
-  50%{transform:translate3d(-16px,140px,0) rotate(140deg) scale(1)}
-  88%{opacity:.7}
-  100%{transform:translate3d(18px,300px,0) rotate(300deg) scale(.85);opacity:0}}
-
-/* specular top edge — the detail that makes a card look milled, not painted */
-.hero:after{content:"";position:absolute;left:14%;right:14%;top:0;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);opacity:.75}
-/* faint engineering grid inside the card */
-.hero:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
-  background-image:linear-gradient(rgba(126,156,214,.05) 1px,transparent 1px),
-                   linear-gradient(90deg,rgba(126,156,214,.05) 1px,transparent 1px);
-  background-size:34px 34px;
-  mask-image:radial-gradient(75% 70% at 50% 40%,#000 0%,transparent 78%);
-  -webkit-mask-image:radial-gradient(75% 70% at 50% 40%,#000 0%,transparent 78%)}
-.hero-aurora{position:absolute;inset:-45%;z-index:2;pointer-events:none;filter:blur(26px);opacity:.55;
-  background:
-  radial-gradient(circle at 28% 18%,rgba(46,230,255,.30),transparent 42%),
-  radial-gradient(circle at 74% 26%,rgba(139,115,255,.34),transparent 44%),
-  radial-gradient(circle at 52% 92%,rgba(255,86,219,.20),transparent 46%);
-  animation:aurora 16s ease-in-out infinite alternate}
-@keyframes aurora{to{transform:translate3d(5%,-7%,0) rotate(9deg) scale(1.14)}}
+  background:linear-gradient(90deg,rgba(8,11,22,.90) 0%,rgba(8,11,22,.72) 46%,rgba(8,11,22,.30) 78%,rgba(8,11,22,.20) 100%)}
+.hero-sakura,.hero-aurora{display:none}
 .hero-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
 .status-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:99px;font-size:11.5px;font-weight:800;letter-spacing:.04em;
-  background:rgba(4,7,14,.82);border:1px solid var(--line);color:var(--dim);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  background:#0a0f1b;border:1px solid var(--line);color:var(--dim);-webkit-
   box-shadow:var(--hair)}
 .status-pill i{width:7px;height:7px;border-radius:50%;background:var(--dim-2);transition:.3s}
 .status-pill.on{color:var(--txt);border-color:rgba(63,240,176,.38);background:rgba(5,22,20,.85)}
-.status-pill.on i{background:var(--ok);box-shadow:0 0 0 3px rgba(63,240,176,.16),0 0 12px var(--ok);animation:blip 2.4s ease-in-out infinite}
-.status-pill.busy i{background:var(--warn);box-shadow:0 0 10px var(--warn);animation:blip .8s ease-in-out infinite}
+.status-pill.on i{background:var(--ok);box-shadow:0 0 0 3px rgba(63,240,176,.16)}
+.status-pill.busy i{background:var(--warn);box-shadow:0 0 0 3px rgba(255,203,99,.18)}
 @keyframes blip{50%{opacity:.35;transform:scale(.85)}}
 .hero-mode{font-size:9.5px;font-weight:900;letter-spacing:.2em;color:var(--dim-2);padding:6px 10px;border-radius:9px;
   border:1px solid var(--line);background:rgba(4,7,14,.6);box-shadow:var(--hair)}
@@ -244,7 +172,7 @@ body.is-idle .core:before,body.is-idle .core-orbit,body.is-idle .hero-aurora{ani
     rgba(255,86,219,.22) 140deg,transparent 208deg,transparent 360deg);
   mask-image:radial-gradient(closest-side,transparent 66%,#000 72%,#000 100%);
   -webkit-mask-image:radial-gradient(closest-side,transparent 66%,#000 72%,#000 100%);
-  animation:spin 9s linear infinite;opacity:.75;will-change:transform}
+  opacity:.75}
 .core-svg{position:absolute;inset:0;width:100%;height:100%;stroke:none;z-index:1;overflow:visible}
 .core-track{fill:none;stroke:rgba(126,156,214,.13);stroke-width:7}
 .core-track.inner{stroke-width:1;stroke-dasharray:2 5;opacity:.42}
@@ -259,15 +187,12 @@ body.is-idle .core:before,body.is-idle .core-orbit,body.is-idle .hero-aurora{ani
 .core-value small{font-size:19px;font-weight:800;opacity:.72;letter-spacing:-.02em}
 .core-label{font-size:9.5px;font-weight:900;letter-spacing:.28em;color:var(--dim-2);text-transform:uppercase;margin-top:7px}
 .core-sub{font-size:11.5px;color:var(--dim);margin-top:7px;font-variant-numeric:tabular-nums;font-weight:600}
-.core-orbit{position:absolute;inset:0;z-index:2;animation:spin 26s linear infinite;will-change:transform}
+.core-orbit{position:absolute;inset:0;z-index:2}
 .core-orbit span{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--cyan);
   box-shadow:0 0 14px var(--cyan),0 0 30px rgba(46,230,255,.5)}
 .core-orbit span:nth-child(1){top:6px;left:50%;margin-left:-3px}
 .core-orbit span:nth-child(2){bottom:26px;left:18px;background:var(--violet);box-shadow:0 0 14px var(--violet),0 0 30px rgba(139,115,255,.5)}
 .core-orbit span:nth-child(3){bottom:38px;right:14px;background:var(--pink);box-shadow:0 0 12px var(--pink);width:4px;height:4px}
-.hero.is-live .core-arc{animation:breathe 3.2s ease-in-out infinite}
-.hero.is-live .core:before{opacity:1;animation-duration:6s}
-@keyframes breathe{50%{opacity:.72}}
 
 /* stat strip */
 .hero-stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px}
@@ -333,7 +258,7 @@ body.is-idle .core:before,body.is-idle .core-orbit,body.is-idle .hero-aurora{ani
 
 /* cards */
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:17px;margin-bottom:12px;
-  box-shadow:var(--shadow-card),var(--hair);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  box-shadow:var(--shadow-card),var(--hair);-webkit-}
 .card-title{font-size:13px;font-weight:900;margin-bottom:13px;letter-spacing:-.015em}
 .card-list{display:flex;flex-direction:column;gap:8px}
 .empty{font-size:12.5px;color:var(--dim-2);padding:12px 2px;border-radius:var(--r-sm);line-height:1.5}
@@ -381,8 +306,7 @@ body.is-idle .core:before,body.is-idle .core-orbit,body.is-idle .hero-aurora{ani
   box-shadow:0 0 22px -5px rgba(139,115,255,.95),inset 0 1px 2px rgba(255,255,255,.28)}
 .sw.on i{transform:translateX(20px);background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 12px rgba(255,255,255,.55)}
 .sw.busy{opacity:.72}
-.sw.busy i{animation:swPulse .7s ease-in-out infinite}
-@keyframes swPulse{50%{transform:translateX(9px) scale(.9)}}
+.sw.busy i{opacity:.55}
 .sw:disabled{opacity:.4}
 .sw.tap{animation:swTap .34s var(--spring)}
 @keyframes swTap{40%{transform:scale(.9)}}
@@ -451,8 +375,7 @@ body.is-idle .core:before,body.is-idle .core-orbit,body.is-idle .hero-aurora{ani
   display:flex;justify-content:center;gap:2px;padding:8px 8px calc(8px + var(--safe-b));
   max-width:520px;margin:0 auto;
   overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;
-  background:linear-gradient(180deg,rgba(7,10,18,.78),rgba(4,6,12,.98) 46%);
-  backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);
+  background:linear-gradient(180deg,rgba(7,10,18,.78),rgba(4,6,12,.98) 46%);-webkit-
   border-top:1px solid rgba(126,156,214,.11);
   box-shadow:0 -18px 40px -26px #000}
 .tabbar::-webkit-scrollbar{display:none}
@@ -476,7 +399,7 @@ body.is-idle .core:before,body.is-idle .core-orbit,body.is-idle .hero-aurora{ani
 
 /* ───────────────────────────────── sheet ──────────────────────────────── */
 .sheet-scrim{position:fixed;inset:0;z-index:50;background:rgba(2,4,9,.74);opacity:0;pointer-events:none;
-  transition:opacity .32s;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  transition:opacity .32s;-webkit-}
 .sheet-scrim.open{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:50%;bottom:0;z-index:51;width:100%;max-width:520px;max-height:84vh;background-clip:padding-box;
   transform:translate(-50%,102%);transition:transform .46s var(--ease);
@@ -599,8 +522,7 @@ body.is-idle .core:before,body.is-idle .core-orbit,body.is-idle .hero-aurora{ani
 .byline{position:relative}
 .byline:after{content:"";position:absolute;left:0;right:34%;bottom:-5px;height:1px;border-radius:99px;
   background:linear-gradient(90deg,var(--cyan),var(--violet),transparent);
-  opacity:.7;animation:hairPulse 3.6s ease-in-out infinite}
-@keyframes hairPulse{50%{opacity:.28}}
+  opacity:.55}
 
 /* tactile press ripple on cards and rows (pure transform, no JS) */
 .row:after,.quick-btn:after,.gprog:after{will-change:opacity}
@@ -608,25 +530,20 @@ body.is-idle .core:before,body.is-idle .core-orbit,body.is-idle .hero-aurora{ani
 /* staggered entrance: rows settle in sequence, which reads as "crafted".
    Scoped to .just-in (set for ~600ms on a real tab change) so that re-rendering
    a panel after a switch toggle does not replay the animation on every row. */
-.tab-panel.just-in .rows .row{animation:rowIn .42s var(--ease) both}
 .tab-panel.just-in .rows .row:nth-child(1){animation-delay:.02s}
 .tab-panel.just-in .rows .row:nth-child(2){animation-delay:.05s}
 .tab-panel.just-in .rows .row:nth-child(3){animation-delay:.08s}
 .tab-panel.just-in .rows .row:nth-child(4){animation-delay:.11s}
 .tab-panel.just-in .rows .row:nth-child(5){animation-delay:.14s}
 .tab-panel.just-in .rows .row:nth-child(n+6){animation-delay:.17s}
-@keyframes rowIn{from{opacity:0;transform:translateY(9px) scale(.985)}}
 
 /* section heads also settle, one beat behind the rows */
-.tab-panel.just-in>.section-head,.tab-panel.just-in>.prose{animation:rowIn .4s var(--ease) both}
 
 /* the hero glows a touch warmer once anything is actually running */
 .hero.is-live{box-shadow:0 40px 90px -44px rgba(46,230,255,.5),0 0 0 1px rgba(139,115,255,.16),var(--hair)}
 .hero.is-live:after{background:linear-gradient(90deg,transparent,rgba(46,230,255,.9),rgba(139,115,255,.8),transparent);opacity:1}
 
 /* sweeping highlight across the memory dial when live */
-.hero.is-live .core-center{animation:centerPulse 4s ease-in-out infinite}
-@keyframes centerPulse{50%{filter:drop-shadow(0 0 22px rgba(46,230,255,.35))}}
 
 /* toggling a switch fires a short ring out of the thumb */
 .sw.on.busy{box-shadow:0 0 30px -2px rgba(139,115,255,1),inset 0 1px 2px rgba(255,255,255,.3)}
