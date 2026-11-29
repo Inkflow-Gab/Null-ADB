@@ -74,7 +74,9 @@ webroot/
 
 ## Install
 
-1. Download `nulladb-v1.0.0.zip` from Releases (or run `sh build.sh` yourself).
+1. Download **[`releases/nulladb-v1.0.0.zip`](releases/nulladb-v1.0.0.zip)** — direct link, no release page needed.
+   - direct raw URL: `https://raw.githubusercontent.com/Inkflow-Gab/Null-ADB/arena/a6f9782e-null-adb/releases/nulladb-v1.0.0.zip`
+   - or run `sh build.sh` yourself
 2. Flash it in **KernelSU / AxManager / Magisk** — Android 10+ (API 29).
 3. Reboot once so the module mounts.
 4. Open the module's **WebUI**, or press its **Action** button for a one-tap profile.
