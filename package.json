@@ -1,0 +1,19 @@
+{
+  "name": "null-adb",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Null-ADB — unified reversible Android performance layer with an animated WebUI (author: Gab)",
+  "author": "Gab",
+  "license": "MIT",
+  "scripts": {
+    "test": "sh tests/run.sh && node tests/ui.test.js",
+    "test:core": "sh tests/run.sh",
+    "test:ui": "node tests/ui.test.js",
+    "build": "sh build.sh",
+    "preview": "node -e \"console.log('open preview/index.html, or: npx serve .')\""
+  },
+  "devDependencies": {
+    "css-tree": "^3.0.0",
+    "jsdom": "^24.0.0"
+  }
+}

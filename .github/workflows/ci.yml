@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  core:
+    name: core (sh)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell test suite (dash)
+        run: sh tests/run.sh
+      - name: Shell test suite (busybox ash)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq busybox
+          SHELL_BIN="busybox ash" sh tests/run.sh
+
+  webui:
+    name: webui (jsdom)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install test deps
+        run: npm install --no-save jsdom@24 css-tree@3
+      - name: UI + catalog contract tests
+        run: node tests/ui.test.js
+      - name: JS syntax
+        run: node --check webroot/js/app.js && node --check webroot/js/catalog.js
+
+  package:
+    name: build zip
+    runs-on: ubuntu-latest
+    needs: [core, webui]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build module
+        run: sh build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nulladb-module
+          path: nulladb-*.zip

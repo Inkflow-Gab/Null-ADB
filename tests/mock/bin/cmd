@@ -1,0 +1,17 @@
+#!/bin/sh
+S="${MOCK_STATE:?}"
+case "$1" in
+  -l) echo "activity"; echo "device_config"; echo "game"; echo "power" ;;
+  device_config)
+    mkdir -p "$S/devcfg"
+    case "$2" in
+      get) f="$S/devcfg/$3.$4"; [ -f "$f" ] && cat "$f" || echo null ;;
+      put) printf '%s' "$5" > "$S/devcfg/$3.$4" ;;
+      delete) rm -f "$S/devcfg/$3.$4" ;;
+    esac ;;
+  game) mkdir -p "$S/game"; echo "$*" >> "$S/game/log" ;;
+  power) mkdir -p "$S/power"; echo "$*" >> "$S/power/log" ;;
+  activity) mkdir -p "$S/activity"; echo "$*" >> "$S/activity/log" ;;
+  package) mkdir -p "$S/package"; echo "$*" >> "$S/package/log" ;;
+  *) exit 0 ;;
+esac

@@ -1,0 +1,9 @@
+{
+  "title": "Null-ADB",
+  "icon": "assets/icon.png",
+  "windowResize": false,
+  "backHandler": true,
+  "exitConfirm": true,
+  "author": "Gab",
+  "version": "1.0.0"
+}

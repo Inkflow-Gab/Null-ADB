@@ -1,0 +1,13 @@
+# dependencies & tooling (never shipped in the module zip)
+node_modules/
+package-lock.json
+.npm/
+.tmp/
+.assets-src/
+*.log
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+nulladb-v*.zip

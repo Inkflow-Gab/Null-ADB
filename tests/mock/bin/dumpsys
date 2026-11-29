@@ -1,0 +1,9 @@
+#!/bin/sh
+case "$1" in
+  battery) printf 'Current Battery Service state:\n  level: 87\n  temperature: 312\n' ;;
+  display) printf '  mActiveModeId=2 fps=120.000004\n  mActiveModeId=1 fps=60.000003\n' ;;
+  SurfaceFlinger) printf 'GLES: Qualcomm, Adreno (TM) 740, OpenGL ES 3.2\nrefresh-rate 120.000\n' ;;
+  activity) printf '  topResumedActivity=ActivityRecord{abc u0 com.example.game/.Main t12}\n' ;;
+  window) printf '  mCurrentFocus=Window{abc u0 com.example.game/com.example.game.Main}\n' ;;
+  *) echo "" ;;
+esac

@@ -1,0 +1,11 @@
+#!/bin/sh
+case "$1" in
+  ro.product.model) echo "Mock Phone 5G" ;;
+  ro.product.brand) echo "MockBrand" ;;
+  ro.build.version.release) echo "14" ;;
+  ro.build.version.sdk) echo "34" ;;
+  ro.product.cpu.abi) echo "arm64-v8a" ;;
+  ro.build.version.incremental) echo "MOCK.1" ;;
+  ro.hardware.egl) echo "adreno" ;;
+  *) echo "" ;;
+esac

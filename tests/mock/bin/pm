@@ -1,0 +1,8 @@
+#!/bin/sh
+S="${MOCK_STATE:?}"
+case "$1 $2" in
+  "list packages") printf 'package:com.example.game\npackage:com.example.social\npackage:com.mobile.legends\n' ;;
+  "trim-caches "*) echo "Success" ;;
+  "path "*) echo "package:/data/app/base.apk" ;;
+  *) exit 0 ;;
+esac

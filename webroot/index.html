@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Null-ADB — unified Android tuner by Gab">
+<title>Null-ADB</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ambient background: pure CSS, pauses when the tab is hidden -->
+<div class="void" aria-hidden="true">
+  <div class="void-grid"></div>
+  <div class="void-orb o1"></div>
+  <div class="void-orb o2"></div>
+  <div class="void-orb o3"></div>
+  <div class="void-scan"></div>
+  <div class="void-noise"></div>
+</div>
+
+<div id="splash" class="splash">
+  <div class="splash-logo">
+    <svg viewBox="0 0 48 48" class="nullglyph"><use href="#glyph-null"/></svg>
+    <span class="splash-ring"></span>
+    <span class="splash-ring r2"></span>
+  </div>
+  <div class="splash-word">NULL<span>·ADB</span></div>
+  <div class="splash-bar"><i></i></div>
+  <div class="splash-sub" id="splashSub">waking the void…</div>
+</div>
+
+<div id="app" class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <button class="logo" id="logoBtn" aria-label="Null-ADB">
+        <svg viewBox="0 0 48 48" class="nullglyph"><use href="#glyph-null"/></svg>
+      </button>
+      <div class="brand-text">
+        <h1 class="wordmark" data-text="NULL-ADB">NULL<em>·ADB</em></h1>
+        <p class="byline">by <b>Gab</b> <span class="dotsep">·</span> <span id="verText">v1.0.0</span></p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="searchBtn" aria-label="Search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      </button>
+      <button class="icon-btn" id="syncBtn" aria-label="Sync">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="searchbar" id="searchbar" hidden>
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="searchInput" type="search" inputmode="search" placeholder="Search 62 switches…" autocomplete="off" spellcheck="false">
+    <button class="chip-btn" id="searchClose">Close</button>
+  </div>
+
+  <main class="content">
+
+    <!-- ───────────── dashboard ───────────── -->
+    <section class="tab-panel is-active" id="panel-home" data-panel="home">
+
+      <div class="hero" id="hero">
+        <div class="hero-aurora"></div>
+        <div class="hero-top">
+          <span class="status-pill" id="statusPill"><i></i><span id="statusText">Standby</span></span>
+          <span class="hero-mode" id="heroMode">SHELL</span>
+        </div>
+
+        <div class="core">
+          <svg class="core-svg" viewBox="0 0 220 220">
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#22e0ff"/>
+                <stop offset=".55" stop-color="#7c5cff"/>
+                <stop offset="1" stop-color="#ff4fd8"/>
+              </linearGradient>
+              <filter id="ringGlow"><feGaussianBlur stdDeviation="3.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <circle class="core-track" cx="110" cy="110" r="94"/>
+            <circle class="core-arc" id="ramArc" cx="110" cy="110" r="94" pathLength="100" stroke-dasharray="0 100" filter="url(#ringGlow)"/>
+            <circle class="core-track inner" cx="110" cy="110" r="80"/>
+            <g class="core-ticks" id="coreTicks"></g>
+          </svg>
+          <div class="core-center">
+            <div class="core-value" id="ramValue">—<small>%</small></div>
+            <div class="core-label">memory</div>
+            <div class="core-sub" id="ramSub">— GB free</div>
+          </div>
+          <div class="core-orbit"><span></span><span></span><span></span></div>
+        </div>
+
+        <div class="hero-stats" id="heroStats">
+          <div class="hstat" data-k="cpu"><b id="statCpu">—</b><span>CPU load</span></div>
+          <div class="hstat" data-k="temp"><b id="statTemp">—</b><span>Temp</span></div>
+          <div class="hstat" data-k="hz"><b id="statHz">—</b><span>Refresh</span></div>
+          <div class="hstat" data-k="bat"><b id="statBat">—</b><span>Battery</span></div>
+        </div>
+
+        <div class="hero-foot">
+          <span class="dev-chip" id="devModel">Reading device…</span>
+          <span class="dev-chip ghost" id="devAndroid">—</span>
+        </div>
+      </div>
+
+      <div class="quick" id="quickBar">
+        <button class="quick-btn" data-act="preset" data-preset="performance">
+          <svg viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/></svg>
+          <b>Performance</b><small>max speed</small>
+        </button>
+        <button class="quick-btn" data-act="preset" data-preset="gaming">
+          <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15 11l3 3M18 11l-3 3"/></svg>
+          <b>Gaming</b><small>frames first</small>
+        </button>
+        <button class="quick-btn" data-act="preset" data-preset="battery">
+          <svg viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M9 9l-2 3h4l-2 3"/></svg>
+          <b>Battery</b><small>longer runs</small>
+        </button>
+        <button class="quick-btn" data-act="clean">
+          <svg viewBox="0 0 24 24"><path d="M6 4h12M6 20h12M8 4v4l4 4-4 4v4M16 4v4l-4 4 4 4v4"/></svg>
+          <b>Clean</b><small>free memory</small>
+        </button>
+      </div>
+
+      <div class="section-head">
+        <h2>Overview</h2>
+        <span class="section-sub" id="overviewCount">0 / 62 active</span>
+      </div>
+      <div class="group-progress" id="groupProgress"></div>
+
+      <div class="section-head">
+        <h2>Quick switches</h2>
+        <span class="section-sub">what most people change</span>
+      </div>
+      <div class="rows" id="quickRows"></div>
+
+      <div class="section-head">
+        <h2>Recently used</h2>
+        <button class="link-btn" data-jump="all">See all</button>
+      </div>
+      <div class="card-list" id="recentList"><p class="empty">Nothing yet — flip a switch below.</p></div>
+
+      <div class="master-card">
+        <div class="master-text">
+          <h3>Master restore</h3>
+          <p>Puts every value Null-ADB touched back exactly as it was. Nothing is left half-tuned.</p>
+        </div>
+        <button class="btn danger" id="restoreBtn">Restore all</button>
+      </div>
+    </section>
+
+    <!-- feature panels are rendered by app.js into #panel-* -->
+    <section class="tab-panel" id="panel-perf" data-panel="performance"></section>
+    <section class="tab-panel" id="panel-gpu" data-panel="graphics"></section>
+    <section class="tab-panel" id="panel-ui" data-panel="interface"></section>
+    <section class="tab-panel" id="panel-game" data-panel="gaming"></section>
+    <section class="tab-panel" id="panel-bat" data-panel="battery"></section>
+    <section class="tab-panel" id="panel-net" data-panel="network"></section>
+    <section class="tab-panel" id="panel-sys" data-panel="system"></section>
+
+    <section class="tab-panel" id="panel-device" data-panel="device">
+      <div class="section-head"><h2>This device</h2><span class="section-sub" id="devMode">—</span></div>
+      <div class="device-grid" id="deviceGrid"></div>
+      <div class="card">
+        <h3 class="card-title">Capabilities</h3>
+        <div class="cap-list" id="capList"></div>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Restore points</h3>
+        <div id="backupList"><p class="empty">Reading…</p></div>
+      </div>
+      <div class="card">
+        <h3 class="card-title">About</h3>
+        <p class="prose">Null-ADB is a single, reversible layer over Android's own <code>settings</code>, <code>cmd</code> and device_config surfaces. Every switch records the original value before writing, so <b>Restore all</b> — or uninstalling the module — leaves the phone exactly as it was.</p>
+        <div class="credits">
+          <div><span>Author &amp; developer</span><b>Gab</b></div>
+          <div><span>Version</span><b id="aboutVer">v1.0.0</b></div>
+          <div><span>Data</span><code>/data/local/tmp/nulladb</code></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="searchResults" class="search-results" hidden></div>
+
+    <footer class="foot">
+      <div class="foot-brand">NULL<span>·ADB</span></div>
+      <p>Built by <b>Gab</b> · <span id="footVer">v1.0.0</span></p>
+      <p class="foot-fine">Every switch is reversible. No data leaves this device.</p>
+    </footer>
+  </main>
+
+  <nav class="tabbar" id="tabbar" aria-label="Sections"></nav>
+</div>
+
+<!-- feature detail sheet -->
+<div class="sheet-scrim" id="sheetScrim"></div>
+<aside class="sheet" id="sheet" aria-hidden="true">
+  <div class="sheet-grab"></div>
+  <div class="sheet-body" id="sheetBody"></div>
+</aside>
+
+<div class="toast" id="toast"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span id="toastText"></span></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="glyphGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5ef1ff"/><stop offset=".5" stop-color="#8b7cff"/><stop offset="1" stop-color="#ff5cc8"/>
+    </linearGradient>
+    <symbol id="glyph-null" viewBox="0 0 48 48">
+      <rect x="6" y="6" width="36" height="36" rx="11" fill="none" stroke="url(#glyphGrad)" stroke-width="2.2" opacity=".85"/>
+      <path d="M16 33V15l16 18V15" fill="none" stroke="url(#glyphGrad)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="36" cy="12" r="2.2" fill="#5ef1ff"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script src="js/catalog.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

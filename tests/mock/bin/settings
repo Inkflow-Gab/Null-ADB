@@ -1,0 +1,9 @@
+#!/bin/sh
+# mock `settings` backed by a directory key/value store
+S="${MOCK_STATE:?}/settings"; mkdir -p "$S"
+case "$1" in
+  get) f="$S/$2.$3"; [ -f "$f" ] && cat "$f" || echo null ;;
+  put) f="$S/$2.$3"; printf '%s' "$4" > "$f" ;;
+  delete) rm -f "$S/$2.$3" ;;
+  *) exit 1 ;;
+esac
