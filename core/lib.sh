@@ -283,7 +283,7 @@ REG
 }
 
 feature_row() { na_registry | grep -m1 "^$1|"; }
-feature_ids() { na_registry | cut -d'|' -f1; }
+feature_ids() { na_registry | cut -d'|' -f1 | grep -v '^$'; }
 feature_group() { feature_row "$1" | cut -d'|' -f2; }
 feature_root()  { feature_row "$1" | cut -d'|' -f5; }
 

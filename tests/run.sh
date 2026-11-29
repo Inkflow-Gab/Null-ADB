@@ -101,6 +101,13 @@ case "$OUT" in *reboot*) bad "unsafe pkg accepted";; *) ok "unsafe pkg rejected"
 case "$OUT" in *com.ok.game*) ok "valid pkg accepted";; *) bad "valid pkg rejected: $OUT";; esac
 [ "$(r 'na_feature_on "ui.anim05;reboot"; echo rc=$?' | tail -1)" = "rc=1" ] && ok "unknown id rejected" || bad "unknown id ran"
 
+say "empty / malformed ids"
+newenv
+[ -z "$(r 'feature_ids | grep "^$"')" ] && ok "feature_ids emits no blank lines" || bad "feature_ids has blanks"
+[ "$(r 'na_feature_on ""; echo rc=$?' | tail -1)" = "rc=1" ] && ok "empty id refused" || bad "empty id accepted"
+[ "$(r 'na_feature_off ""; echo rc=$?' | tail -1)" = "rc=1" ] && ok "empty off refused" || bad "empty off accepted"
+[ ! -s "$NA_DATA_DIR/state.conf" ] || [ -z "$(grep -o 'enabled=.*' "$NA_DATA_DIR/state.conf" 2>/dev/null | sed 's/enabled=//')" ] && ok "no empty entry written to state" || bad "state polluted: $(cat "$NA_DATA_DIR/state.conf" 2>/dev/null)"
+
 say "json escaping"
 newenv
 GOT=$(r 'na_json_esc "a\"b\\c"')
