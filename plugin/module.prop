@@ -1,0 +1,7 @@
+id=null_adb
+name=Null-ADB Plugin Hub
+version=v0.1.0
+versionCode=100
+author=Null-ADB contributors
+description=Browse community AxManager plugins and run six read-only Android diagnostics from a local WebUI.
+axeronPlugin=30000

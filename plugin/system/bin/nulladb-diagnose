@@ -1,0 +1,31 @@
+#!/system/bin/sh
+# Null-ADB read-only diagnostics. Adaptations and MIT license: see THIRD_PARTY_NOTICES.
+# An allowlist is enforced here as well as in the WebUI. No input reaches a shell expression.
+set -eu
+
+case "${1:-}" in
+    device)
+        model=$(getprop ro.product.model)
+        release=$(getprop ro.build.version.release)
+        api=$(getprop ro.build.version.sdk)
+        patch=$(getprop ro.build.version.security_patch)
+        platform=$(getprop ro.board.platform)
+        printf 'Device: %s\nAndroid: %s (API %s)\nSecurity patch: %s\nPlatform: %s\n' \
+            "${model:-Unknown}" "${release:-Unknown}" "${api:-Unknown}" "${patch:-Unknown}" "${platform:-Unknown}"
+        ;;
+    memory) grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' /proc/meminfo ;;
+    battery)
+        output=$(dumpsys -t 5 battery)
+        printf '%s\n' "$output" | grep -E '^[[:space:]]*(AC powered|USB powered|Wireless powered|status|health|level|scale|temperature):'
+        ;;
+    thermal)
+        output=$(dumpsys -t 5 thermalservice)
+        printf '%s\n' "$output" | head -n 36
+        ;;
+    network)
+        awk 'BEGIN { printf "%-18s %18s %18s\n", "Interface", "Received (bytes)", "Sent (bytes)" }
+             NR>2 { sub(/:$/, "", $1); if ($1 != "lo") printf "%-18s %18s %18s\n", $1, $2, $10 }' /proc/net/dev
+        ;;
+    storage) df -h /data ;;
+    *) printf '%s\n' 'Unknown Null-ADB diagnostic.' >&2; exit 64 ;;
+esac

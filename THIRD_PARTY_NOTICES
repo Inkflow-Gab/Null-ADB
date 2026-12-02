@@ -1,0 +1,14 @@
+Null-ADB's Android diagnostic implementations adapt portions of the device_info_ax,
+thermal_monitor_ax, and traffic_stats_ax shell plugins from abysssnare/Axmanager-modle
+at bf66485c8a3aae99a1c0487b2c9d5e4e3b2dbf2c. Available at:
+https://github.com/abysssnare/Axmanager-modle/tree/bf66485c8a3aae99a1c0487b2c9d5e4e3b2dbf2c/plugins
+We retained read-only probes and did not include setting changes or overrides.
+The upstream MIT license and copyright are in licenses/AXMANAGER-MODLE-MIT.txt.
+
+This WebUI uses Lucide icons, Inter, and Space Grotesk. See the packaged
+license files for their respective notices and licenses.
+
+AxManager (https://github.com/fahrez182/AxManager) is a separate application.
+Null-ADB uses its WebUI API and neither includes nor claims to be AxManager.
+Community listings retain their original project and author names. No third-party
+community binaries or ZIPs are bundled with the Null-ADB plugin.
